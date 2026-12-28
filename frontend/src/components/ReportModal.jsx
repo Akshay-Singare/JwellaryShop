@@ -1020,6 +1020,7 @@ export default function ReportModal({ customer, onClose, onReportSaved, notify }
 
           {/* Right: Luxury Showroom-Grade Report Preview */}
           <div className="report-preview-wrap">
+            <p className="mobile-scroll-hint">Swipe left or right to preview the full Pavti PDF</p>
             <article className="mj-report-card" id="printable-report" ref={reportRef}>
               <div className="mj-top-accent" />
 

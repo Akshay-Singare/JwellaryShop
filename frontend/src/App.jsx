@@ -9,11 +9,46 @@ import ProfileView from './components/ProfileView';
 import './App.css';
 
 const NAV_ITEMS = [
-  { id: 'dashboard', label: 'Dashboard', subtitle: 'Total customers, search, manage, and send Pavti PDFs' },
-  { id: 'customers', label: 'Add Customer', subtitle: 'Add a new customer entry and create a Pavti' },
-  { id: 'photos', label: 'Jewellery Photos', subtitle: 'Upload and manage jewellery photos (max 35)' },
-  { id: 'profile', label: 'Profile & Settings', subtitle: 'Manage your admin account, password, and shop details' },
+  { id: 'dashboard', label: 'Dashboard', shortLabel: 'Home', subtitle: 'Total customers, search, manage, and send Pavti PDFs' },
+  { id: 'customers', label: 'Add Customer', shortLabel: 'Add', subtitle: 'Add a new customer entry and create a Pavti' },
+  { id: 'photos', label: 'Jewellery Photos', shortLabel: 'Photos', subtitle: 'Upload and manage jewellery photos (max 35)' },
+  { id: 'profile', label: 'Profile & Settings', shortLabel: 'Profile', subtitle: 'Manage your admin account, password, and shop details' },
 ];
+
+function NavIcon({ id }) {
+  if (id === 'dashboard') {
+    return (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3 10.5 12 3l9 7.5" />
+        <path d="M5 10v10h14V10" />
+      </svg>
+    );
+  }
+  if (id === 'customers') {
+    return (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6" />
+        <path d="M19 4v4M17 6h4" />
+      </svg>
+    );
+  }
+  if (id === 'photos') {
+    return (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="16" rx="3" />
+        <circle cx="8.5" cy="9.5" r="1.5" />
+        <path d="m21 16-5-5-6 6-3-3-4 4" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M5 20a7 7 0 0 1 14 0" />
+    </svg>
+  );
+}
 
 function isAdminPath() {
   return window.location.pathname.startsWith('/admin');
@@ -25,6 +60,7 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState(null);
 
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [editingCustomer, setEditingCustomer] = useState(null);
   const [addedCustomers, setAddedCustomers] = useState([]);
   const [backendOnline, setBackendOnline] = useState(null);
@@ -109,6 +145,7 @@ export default function App() {
     setAddedCustomers([]);
     setEditingCustomer(null);
     setActiveTab('dashboard');
+    setMobileMenuOpen(false);
     navigate('home');
   }, [navigate]);
 
@@ -184,13 +221,53 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
+      <div className="mobile-admin-bar">
+        <div className="mobile-brand">
+          <div className="brand-mark brand-mark-sm">MJ</div>
+          <div>
+            <div className="brand-name">MJ Jewellers</div>
+            <div className="brand-sub">Admin Console</div>
+          </div>
+        </div>
+        <button
+          type="button"
+          className="mobile-menu-btn"
+          aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={mobileMenuOpen}
+          onClick={() => setMobileMenuOpen((open) => !open)}
+        >
+          <span className={`hamburger-icon ${mobileMenuOpen ? 'is-open' : ''}`}>
+            <span />
+            <span />
+            <span />
+          </span>
+        </button>
+      </div>
+
+      {mobileMenuOpen && (
+        <button
+          type="button"
+          className="sidebar-backdrop"
+          aria-label="Close navigation menu"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+
+      <aside className={`sidebar ${mobileMenuOpen ? 'is-open' : ''}`}>
         <div className="brand">
           <div className="brand-mark">MJ</div>
           <div>
             <div className="brand-name">MJ Jewellers</div>
             <div className="brand-sub">Admin Console</div>
           </div>
+          <button
+            type="button"
+            className="sidebar-close-btn"
+            aria-label="Close menu"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            ×
+          </button>
         </div>
 
         <nav className="nav-list">
@@ -204,6 +281,8 @@ export default function App() {
                   setEditingCustomer(null);
                 }
                 setActiveTab(item.id);
+                setMobileMenuOpen(false);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
             >
               {item.label}
@@ -212,7 +291,10 @@ export default function App() {
           <button
             type="button"
             className="nav-link"
-            onClick={() => navigate('home')}
+            onClick={() => {
+              setMobileMenuOpen(false);
+              navigate('home');
+            }}
           >
             View Website
           </button>
@@ -296,6 +378,27 @@ export default function App() {
           )}
         </main>
       </div>
+
+      <nav className="mobile-bottom-nav" aria-label="Admin bottom navigation">
+        {NAV_ITEMS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={`mobile-bottom-link ${activeTab === item.id ? 'active' : ''}`}
+            onClick={() => {
+              if (item.id === 'customers' && activeTab !== 'customers') {
+                setEditingCustomer(null);
+              }
+              setActiveTab(item.id);
+              setMobileMenuOpen(false);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          >
+            <NavIcon id={item.id} />
+            <span>{item.shortLabel}</span>
+          </button>
+        ))}
+      </nav>
 
       {toast && (
         <div className={`toast toast-${toast.type}`} role="status">

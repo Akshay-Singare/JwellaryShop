@@ -102,38 +102,41 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
         <div className="live-ticker-inner">
           <div className="live-ticker-label">
             <span className="live-pulse-dot" />
-            <span>LIVE RATES · MAHARASHTRA</span>
+            <span className="ticker-label-full">LIVE RATES · MAHARASHTRA</span>
+            <span className="ticker-label-short">LIVE</span>
           </div>
-          {rates?.available ? (
-            <div className="live-ticker-items">
-              <span className="ticker-item">
-                <em>Gold 24K</em>
-                <strong>{formatCurrency(rates.gold24kPerGram)}/g</strong>
-              </span>
-              <span className="ticker-sep" />
-              <span className="ticker-item">
-                <em>Gold 22K</em>
-                <strong>{formatCurrency(rates.gold22kPerGram)}/g</strong>
-              </span>
-              <span className="ticker-sep" />
-              <span className="ticker-item">
-                <em>Gold 18K</em>
-                <strong>{formatCurrency(rates.gold18kPerGram)}/g</strong>
-              </span>
-              <span className="ticker-sep" />
-              <span className="ticker-item">
-                <em>Silver</em>
-                <strong>{formatCurrency(rates.silverPerGram)}/g</strong>
-              </span>
-              <span className="ticker-sep" />
-              <span className="ticker-item">
-                <em>Platinum</em>
-                <strong>{formatCurrency(rates.platinumPerGram)}/g</strong>
-              </span>
-            </div>
-          ) : (
-            <span className="ticker-loading">Fetching live Gold, Silver &amp; Platinum rates...</span>
-          )}
+          <div className="live-ticker-scroll">
+            {rates?.available ? (
+              <div className="live-ticker-items">
+                <span className="ticker-item">
+                  <em>Gold 24K</em>
+                  <strong>{formatCurrency(rates.gold24kPerGram)}/g</strong>
+                </span>
+                <span className="ticker-sep" />
+                <span className="ticker-item">
+                  <em>Gold 22K</em>
+                  <strong>{formatCurrency(rates.gold22kPerGram)}/g</strong>
+                </span>
+                <span className="ticker-sep" />
+                <span className="ticker-item">
+                  <em>Gold 18K</em>
+                  <strong>{formatCurrency(rates.gold18kPerGram)}/g</strong>
+                </span>
+                <span className="ticker-sep" />
+                <span className="ticker-item">
+                  <em>Silver</em>
+                  <strong>{formatCurrency(rates.silverPerGram)}/g</strong>
+                </span>
+                <span className="ticker-sep" />
+                <span className="ticker-item">
+                  <em>Platinum</em>
+                  <strong>{formatCurrency(rates.platinumPerGram)}/g</strong>
+                </span>
+              </div>
+            ) : (
+              <span className="ticker-loading">Fetching live Gold, Silver &amp; Platinum rates...</span>
+            )}
+          </div>
         </div>
       </div>
 
@@ -206,7 +209,7 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
             {rates?.available ? (
               <>
                 <div className="hero-rates-list">
-                  <div className="hero-rate-row">
+                  <div className="hero-rate-row hero-rate-gold">
                     <div>
                       <strong>Gold 24K</strong>
                       <small>999 Purity · per gram</small>
@@ -215,7 +218,7 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
                       {formatCurrency(rates.gold24kPerGram)}
                     </span>
                   </div>
-                  <div className="hero-rate-row">
+                  <div className="hero-rate-row hero-rate-gold">
                     <div>
                       <strong>Gold 22K</strong>
                       <small>916 Standard · per gram</small>
@@ -224,7 +227,7 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
                       {formatCurrency(rates.gold22kPerGram)}
                     </span>
                   </div>
-                  <div className="hero-rate-row">
+                  <div className="hero-rate-row hero-rate-gold">
                     <div>
                       <strong>Gold 18K</strong>
                       <small>750 Purity · per gram</small>
@@ -233,7 +236,7 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
                       {formatCurrency(rates.gold18kPerGram)}
                     </span>
                   </div>
-                  <div className="hero-rate-row">
+                  <div className="hero-rate-row hero-rate-silver">
                     <div>
                       <strong>Silver</strong>
                       <small>
@@ -244,7 +247,7 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
                       {formatCurrency(rates.silverPerGram)}
                     </span>
                   </div>
-                  <div className="hero-rate-row">
+                  <div className="hero-rate-row hero-rate-plat">
                     <div>
                       <strong>Platinum</strong>
                       <small>per gram</small>
@@ -389,6 +392,35 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
           © {CURRENT_YEAR} {shop.shopName || 'MJ JEWELLERS'}. All rights reserved.
         </div>
       </footer>
+
+      {/* Mobile Sticky Quick-Action Bar */}
+      <nav className="home-mobile-dock" aria-label="Quick showroom actions">
+        {shop.phone && (
+          <a href={`tel:${shop.phone}`} className="dock-btn dock-call">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
+            <span>Call</span>
+          </a>
+        )}
+        <a href="#collection" className="dock-btn dock-collection">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <polygon points="12 2 2 7 12 12 22 7 12 2" />
+            <polyline points="2 17 12 22 22 17" />
+            <polyline points="2 12 12 17 22 12" />
+          </svg>
+          <span>Collection</span>
+        </a>
+        <a
+          href={buildEnquiryUrl(null)}
+          target="_blank"
+          rel="noreferrer"
+          className="dock-btn dock-wa"
+        >
+          <WhatsAppIcon size={16} />
+          <span>WhatsApp</span>
+        </a>
+      </nav>
 
       {lightboxPhoto && (
         <div

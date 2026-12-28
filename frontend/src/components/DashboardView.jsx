@@ -236,7 +236,7 @@ export default function DashboardView({
           <div className="state-card">Loading customers...</div>
         ) : customers.length ? (
           <>
-            <div className="table-wrap">
+            <div className="table-wrap table-responsive-cards">
               <table>
                 <thead>
                   <tr>
@@ -259,7 +259,7 @@ export default function DashboardView({
                 <tbody>
                   {customers.map((c) => (
                     <tr key={c.id}>
-                      <td className="checkbox-col">
+                      <td className="checkbox-col" data-label="Select">
                         <input
                           type="checkbox"
                           checked={c.active && selectedActiveIds.includes(c.id)}
@@ -268,7 +268,7 @@ export default function DashboardView({
                           aria-label={`Select ${c.fullName}`}
                         />
                       </td>
-                      <td>
+                      <td className="card-cell-name" data-label="Full Name">
                         <button
                           type="button"
                           className="link-btn"
@@ -277,10 +277,18 @@ export default function DashboardView({
                           {c.fullName}
                         </button>
                       </td>
-                      <td>{c.mobileNumber || '—'}</td>
-                      <td>{c.notes || '—'}</td>
-                      <td>{formatDateTime(c.createdAt)}</td>
-                      <td>
+                      <td data-label="Phone">
+                        {c.mobileNumber ? (
+                          <a className="phone-tap-link" href={`tel:${c.mobileNumber}`}>
+                            {c.mobileNumber}
+                          </a>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                      <td data-label="Extra Info">{c.notes || '—'}</td>
+                      <td data-label="Saved">{formatDateTime(c.createdAt)}</td>
+                      <td className="card-cell-actions" data-label="Actions">
                         <div className="action-row">
                           <button
                             type="button"

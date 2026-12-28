@@ -655,7 +655,7 @@ export default function CustomersView({
               <p className="muted">Customers you just added here</p>
             </div>
           </div>
-          <div className="table-wrap">
+          <div className="table-wrap table-responsive-cards">
             <table>
               <thead>
                 <tr>
@@ -670,16 +670,24 @@ export default function CustomersView({
               <tbody>
                 {addedCustomers.map((c) => (
                   <tr key={c.id}>
-                    <td>
+                    <td className="card-cell-name" data-label="Full Name">
                       <strong>{c.fullName}</strong>
                     </td>
-                    <td>{c.mobileNumber || '—'}</td>
-                    <td>{c.reportItemName || '—'}</td>
-                    <td>
+                    <td data-label="Phone">
+                      {c.mobileNumber ? (
+                        <a className="phone-tap-link" href={`tel:${c.mobileNumber}`}>
+                          {c.mobileNumber}
+                        </a>
+                      ) : (
+                        '—'
+                      )}
+                    </td>
+                    <td data-label="Item">{c.reportItemName || '—'}</td>
+                    <td data-label="Final Amount">
                       {c.reportFinalAmount != null ? formatCurrency(c.reportFinalAmount) : '—'}
                     </td>
-                    <td>{formatDateTime(c.createdAt)}</td>
-                    <td>
+                    <td data-label="Saved">{formatDateTime(c.createdAt)}</td>
+                    <td className="card-cell-actions" data-label="Actions">
                       <div className="action-row">
                         <button
                           type="button"
