@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: demo #jewellery_shop
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/jewellery_shop_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+app:
+  public-base-url: ${PUBLIC_APP_URL:}
+  whatsapp:
+    phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}
+    access-token: ${WHATSAPP_ACCESS_TOKEN:}
+    api-version: ${WHATSAPP_API_VERSION:v21.0}
+  reports:
+    storage-dir: public/reports
+  photos:
+    storage-dir: public/photos
+    max-count: 35
+  jwt:
+    # Override JWT_SECRET env var with a strong random 32+ byte secret in production
+    secret: ${JWT_SECRET:bWotamV3ZWxsZXJzLWRldi1qd3Qtc2VjcmV0LWtleS1jaGFuZ2UtaW4tcHJvZHVjdGlvbi0yMDI2}
+    expiration-ms: ${JWT_EXPIRATION_MS:28800000}
+    cookie-name: mj_auth_token
+    cookie-secure: ${JWT_COOKIE_SECURE:false}
+  admin:
+    username: ${ADMIN_USERNAME:admin}
+    # Accepts either a pre-hashed BCrypt string ($2a$/$2b$/$2y$) or a plaintext password via ADMIN_PASSWORD env var
+    password: '${ADMIN_PASSWORD:$2a$12$tusME7mT26.X.B0wE2wsUupskyDawDswvL4Hy4xtDKOZl/M51654e}'
+    full-name: ${ADMIN_FULL_NAME:MJ Admin}
+

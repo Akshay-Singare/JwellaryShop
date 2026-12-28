@@ -1,0 +1,33 @@
+:root {
+  --bg: #f6f3ee;
+  --surface: #ffffff;
+  --sidebar: #1c1917;
+  --sidebar-hover: #292524;
+  --text: #1c1917;
+  --muted: #6b625b;
+  --border: #e7e0d6;
+  --gold: #b4832c;
+  --gold-dark: #93681e;
+  --gold-soft: #f7eedc;
+  --danger: #b42318;
+  --success: #166534;
+  --radius: 12px;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
