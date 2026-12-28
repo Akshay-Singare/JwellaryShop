@@ -1,0 +1,17 @@
+target/
+build/
+.idea/
+.vscode/
+.env
+.env.*
+!.env.example
+public/photos/*
+public/reports/*
+*.log
+logs/
+HELP.md
+mvnw.cmd
+.git
+.gitignore
+Dockerfile
+.dockerignore
