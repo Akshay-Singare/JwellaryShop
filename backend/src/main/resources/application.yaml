@@ -36,7 +36,8 @@ app:
     secret: ${JWT_SECRET:bWotamV3ZWxsZXJzLWRldi1qd3Qtc2VjcmV0LWtleS1jaGFuZ2UtaW4tcHJvZHVjdGlvbi0yMDI2}
     expiration-ms: ${JWT_EXPIRATION_MS:28800000}
     cookie-name: mj_auth_token
-    cookie-secure: ${JWT_COOKIE_SECURE:false}
+    cookie-secure: ${JWT_COOKIE_SECURE:true}
+    cookie-same-site: ${JWT_COOKIE_SAME_SITE:None}
   admin:
     username: ${ADMIN_USERNAME:admin}
     # Accepts either a pre-hashed BCrypt string ($2a$/$2b$/$2y$) or a plaintext password via ADMIN_PASSWORD env var

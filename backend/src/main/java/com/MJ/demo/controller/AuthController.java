@@ -37,8 +37,11 @@ public class AuthController {
     @Value("${app.jwt.cookie-name:mj_auth_token}")
     private String cookieName;
 
-    @Value("${app.jwt.cookie-secure:false}")
+    @Value("${app.jwt.cookie-secure:true}")
     private boolean cookieSecure;
+
+    @Value("${app.jwt.cookie-same-site:None}")
+    private String cookieSameSite;
 
     @PostMapping("/login")
     public ResponseEntity<?> login(
@@ -128,10 +131,11 @@ public class AuthController {
     }
 
     private void setAuthCookie(HttpServletResponse response, String value, Duration maxAge) {
+        String effectiveSameSite = cookieSecure ? cookieSameSite : "Lax";
         ResponseCookie cookie = ResponseCookie.from(cookieName, value)
                 .httpOnly(true)
                 .secure(cookieSecure)
-                .sameSite("Lax")
+                .sameSite(effectiveSameSite)
                 .path("/")
                 .maxAge(maxAge)
                 .build();

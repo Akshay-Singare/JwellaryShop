@@ -1,5 +1,15 @@
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 
+function createNetworkError() {
+  const target = API_BASE_URL || `${window.location.origin} (API proxy)`;
+  const err = new Error(
+    `Unable to reach the backend at ${target}. Make sure the server is running and CORS allows ${window.location.origin}.`
+  );
+  err.status = 0;
+  err.isNetworkError = true;
+  return err;
+}
+
 let unauthorizedHandler = null;
 
 export function setUnauthorizedHandler(handler) {
@@ -42,12 +52,7 @@ async function request(path, options = {}, params = null) {
   try {
     response = await fetch(url, config);
   } catch {
-    const err = new Error(
-      'Unable to reach the Spring Boot backend at http://localhost:8080. Make sure the backend server and MySQL are running.'
-    );
-    err.status = 0;
-    err.isNetworkError = true;
-    throw err;
+    throw createNetworkError();
   }
 
   const contentType = response.headers.get('content-type') || '';
@@ -62,7 +67,7 @@ async function request(path, options = {}, params = null) {
     const err = new Error(
       data?.message ||
         (isProxyDown
-          ? 'Unable to reach the Spring Boot backend at http://localhost:8080. Make sure the backend server and MySQL are running.'
+          ? createNetworkError().message
           : `Request failed (${response.status})`)
     );
     err.status = response.status;
@@ -150,12 +155,7 @@ export const api = {
     try {
       response = await fetch(url, { method: 'POST', credentials: 'include', body: formData });
     } catch {
-      const err = new Error(
-        'Unable to reach the Spring Boot backend at http://localhost:8080. Make sure the backend server and MySQL are running.'
-      );
-      err.status = 0;
-      err.isNetworkError = true;
-      throw err;
+      throw createNetworkError();
     }
 
     const contentType = response.headers.get('content-type') || '';
@@ -194,12 +194,7 @@ export const api = {
     try {
       response = await fetch(url, { method: 'POST', credentials: 'include', body: formData });
     } catch {
-      const err = new Error(
-        'Unable to reach the Spring Boot backend at http://localhost:8080. Make sure the backend server and MySQL are running.'
-      );
-      err.status = 0;
-      err.isNetworkError = true;
-      throw err;
+      throw createNetworkError();
     }
 
     const contentType = response.headers.get('content-type') || '';
@@ -231,12 +226,7 @@ export const api = {
     try {
       response = await fetch(url, { method: 'POST', credentials: 'include', body: formData });
     } catch {
-      const err = new Error(
-        'Unable to reach the Spring Boot backend at http://localhost:8080. Make sure the backend server and MySQL are running.'
-      );
-      err.status = 0;
-      err.isNetworkError = true;
-      throw err;
+      throw createNetworkError();
     }
 
     const contentType = response.headers.get('content-type') || '';
@@ -268,12 +258,7 @@ export const api = {
     try {
       response = await fetch(url, { method: 'PUT', credentials: 'include', body: formData });
     } catch {
-      const err = new Error(
-        'Unable to reach the Spring Boot backend at http://localhost:8080. Make sure the backend server and MySQL are running.'
-      );
-      err.status = 0;
-      err.isNetworkError = true;
-      throw err;
+      throw createNetworkError();
     }
 
     const contentType = response.headers.get('content-type') || '';
