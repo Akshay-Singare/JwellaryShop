@@ -40,9 +40,6 @@ public class AuthController {
     @Value("${app.jwt.cookie-secure:true}")
     private boolean cookieSecure;
 
-    @Value("${app.jwt.cookie-same-site:None}")
-    private String cookieSameSite;
-
     @PostMapping("/login")
     public ResponseEntity<?> login(
             @Valid @RequestBody LoginRequestDTO request,
@@ -131,11 +128,10 @@ public class AuthController {
     }
 
     private void setAuthCookie(HttpServletResponse response, String value, Duration maxAge) {
-        String effectiveSameSite = cookieSecure ? cookieSameSite : "Lax";
         ResponseCookie cookie = ResponseCookie.from(cookieName, value)
                 .httpOnly(true)
                 .secure(cookieSecure)
-                .sameSite(effectiveSameSite)
+                .sameSite("Lax")
                 .path("/")
                 .maxAge(maxAge)
                 .build();
