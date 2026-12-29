@@ -15,6 +15,7 @@ import {
   sumPaise,
   toPaise,
 } from '../utils/pricing';
+import BrandLogo from './BrandLogo';
 import WhatsAppIcon from './WhatsAppIcon';
 
 const ITEM_CATEGORIES = ['Gold', 'Silver', 'Diamond', 'Other'];
@@ -598,13 +599,6 @@ export default function ReportModal({ customer, onClose, onReportSaved, notify }
   }
 
   const savedPdfUrl = customer?.id && savedPath ? api.getCustomerReportUrl(customer.id) : '';
-  const shopInitials = (shop.name || 'MJ')
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase();
 
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Create Customer Pavti">
@@ -1031,7 +1025,7 @@ export default function ReportModal({ customer, onClose, onReportSaved, notify }
 
               <div className="mj-report-header">
                 <div className="mj-brand-lockup">
-                  <div className="mj-emblem">{shopInitials || 'MJ'}</div>
+                  <BrandLogo className="mj-emblem" />
                   <div>
                     <div className="mj-brand-title">{shop.name || 'MJ JEWELLERS'}</div>
                     <div className="mj-brand-tagline">

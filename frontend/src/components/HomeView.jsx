@@ -3,6 +3,7 @@ import { api } from '../api';
 import { formatCurrency, formatDateTime } from '../utils/format';
 import { fromPaise, toPaise } from '../utils/pricing';
 import ArtisanFooterShowcase from '../features/artisan/ArtisanFooterShowcase';
+import BrandLogo from './BrandLogo';
 import WhatsAppIcon from './WhatsAppIcon';
 
 const Hero3DScene = lazy(() => import('../features/hero3d/Hero3DScene'));
@@ -163,7 +164,7 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
       <header className="home-nav">
         <div className="home-nav-inner">
           <a href="#top" className="home-brand" aria-label="श्री महाविष्णु ज्वेलर्स">
-            <div className="mj-emblem">MJ</div>
+            <BrandLogo className="mj-emblem" />
             <div className="home-brand-text">
               <div className="home-brand-name marathi-brand-name">श्री महाविष्णु ज्वेलर्स</div>
               <div className="home-brand-sub">

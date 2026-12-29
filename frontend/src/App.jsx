@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, setUnauthorizedHandler } from './api';
+import BrandLogo from './components/BrandLogo';
 import CustomersView from './components/CustomersView';
 import DashboardView from './components/DashboardView';
 import HomeView from './components/HomeView';
@@ -278,7 +279,7 @@ export default function App() {
             navigate('home');
           }}
         >
-          <div className="brand-mark brand-mark-sm">MJ</div>
+          <BrandLogo className="brand-mark brand-mark-sm" />
           <div>
             <div className="brand-name">MJ Jewellers</div>
             <div className="brand-sub">Admin Console</div>
@@ -319,7 +320,7 @@ export default function App() {
               navigate('home');
             }}
           >
-            <div className="brand-mark">MJ</div>
+            <BrandLogo className="brand-mark" />
             <div>
               <div className="brand-name">MJ Jewellers</div>
               <div className="brand-sub">Admin Console</div>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../api';
+import BrandLogo from './BrandLogo';
 
 export default function LoginView({ onAuthenticated, onBackHome }) {
   const [username, setUsername] = useState('');
@@ -33,7 +34,7 @@ export default function LoginView({ onAuthenticated, onBackHome }) {
       <div className="auth-card">
         <div className="auth-top-accent" />
         <div className="auth-header">
-          <div className="mj-emblem">MJ</div>
+          <BrandLogo className="mj-emblem" />
           <div>
             <h1>MJ JEWELLERS</h1>
             <p>Admin Sign In</p>
