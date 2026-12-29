@@ -110,6 +110,10 @@ async function request(path, options = {}, params = null) {
 }
 
 export const api = {
+  hasStoredToken() {
+    return Boolean(getStoredToken());
+  },
+
   getPublicShop() {
     return request('/api/public/shop');
   },

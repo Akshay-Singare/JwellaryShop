@@ -67,6 +67,7 @@ function isAdminPath() {
 export default function App() {
   const [route, setRoute] = useState(() => (isAdminPath() ? 'admin' : 'home'));
   const [authChecking, setAuthChecking] = useState(true);
+  const [authNetworkError, setAuthNetworkError] = useState('');
   const [currentUser, setCurrentUser] = useState(null);
 
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -108,27 +109,35 @@ export default function App() {
     return () => setUnauthorizedHandler(null);
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    api
+  const verifySession = useCallback(() => {
+    setAuthChecking(true);
+    setAuthNetworkError('');
+    return api
       .me()
       .then((user) => {
-        if (!active) return;
         setCurrentUser(user);
         setBackendOnline(true);
+        setAuthNetworkError('');
       })
       .catch((err) => {
-        if (!active) return;
-        setCurrentUser(null);
-        if (err.isNetworkError) setBackendOnline(false);
+        if (err.isNetworkError && api.hasStoredToken()) {
+          // Keep stored token intact if backend (e.g. Render) is waking up
+          setBackendOnline(false);
+          setAuthNetworkError(err.message);
+        } else {
+          setCurrentUser(null);
+          if (err.isNetworkError) setBackendOnline(false);
+        }
       })
       .finally(() => {
-        if (active) setAuthChecking(false);
+        setAuthChecking(false);
       });
-    return () => {
-      active = false;
-    };
   }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(verifySession, 0);
+    return () => clearTimeout(timer);
+  }, [verifySession]);
 
   const handleAuthenticated = useCallback(
     (auth) => {
@@ -200,6 +209,24 @@ export default function App() {
     return (
       <div className="auth-page">
         <div className="state-card">Verifying session...</div>
+      </div>
+    );
+  }
+
+  if (!isAdmin && authNetworkError) {
+    return (
+      <div className="auth-page">
+        <div className="state-card" style={{ maxWidth: 420 }}>
+          <p style={{ margin: '0 0 12px' }}>
+            Server is waking up. Your saved login token is still safe.
+          </p>
+          <p className="muted" style={{ margin: '0 0 16px', fontSize: '0.84rem' }}>
+            {authNetworkError}
+          </p>
+          <button type="button" className="btn btn-gold btn-sm" onClick={verifySession}>
+            Retry Connection
+          </button>
+        </div>
       </div>
     );
   }
