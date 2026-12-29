@@ -39,7 +39,7 @@ public class PublicShowroomController {
 
     @GetMapping("/rates")
     public ResponseEntity<MetalRatesDTO> getPublicRates() {
-        return ResponseEntity.ok(metalRateService.getRates(false));
+        return ResponseEntity.ok(metalRateService.getRates());
     }
 
     @GetMapping("/photos")

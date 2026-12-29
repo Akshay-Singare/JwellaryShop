@@ -6,11 +6,13 @@ import HomeView from './components/HomeView';
 import LoginView from './components/LoginView';
 import PhotosView from './components/PhotosView';
 import ProfileView from './components/ProfileView';
+import RatesView from './components/RatesView';
 import './App.css';
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', shortLabel: 'Home', subtitle: 'Total customers, search, manage, and send Pavti PDFs' },
   { id: 'customers', label: 'Add Customer', shortLabel: 'Add', subtitle: 'Add a new customer entry and create a Pavti' },
+  { id: 'rates', label: 'Gold & Silver Rates', shortLabel: 'Rates', subtitle: 'Set today’s showroom Gold & Silver rates' },
   { id: 'photos', label: 'Jewellery Photos', shortLabel: 'Photos', subtitle: 'Upload and manage jewellery photos (max 35)' },
   { id: 'profile', label: 'Profile & Settings', shortLabel: 'Profile', subtitle: 'Manage your admin account, password, and shop details' },
 ];
@@ -30,6 +32,14 @@ function NavIcon({ id }) {
         <circle cx="12" cy="8" r="4" />
         <path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6" />
         <path d="M19 4v4M17 6h4" />
+      </svg>
+    );
+  }
+  if (id === 'rates') {
+    return (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M9.5 9.5h5M9.5 12h4.2M11 9.5c1.5 0 2.5.8 2.5 2s-1 2-2.5 2l2.8 3.5" />
       </svg>
     );
   }
@@ -367,6 +377,13 @@ export default function App() {
               onDataChanged={handleDataChanged}
               onConnectionChange={setBackendOnline}
               notify={notify}
+            />
+          )}
+          {activeTab === 'rates' && (
+            <RatesView
+              onConnectionChange={setBackendOnline}
+              notify={notify}
+              refreshKey={refreshKey}
             />
           )}
           {activeTab === 'photos' && (

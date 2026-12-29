@@ -7,26 +7,34 @@ Clean, separated full-stack app with **Spring Boot 4 + Admin JWT Auth** (`backen
 ```text
 demo/
 ├── backend/                  # Spring Boot 4 (Java 21) REST API + MySQL + JWT Security
+│   ├── Dockerfile            # Production Docker build (Render)
+│   ├── .env.example          # Env var template (.env is gitignored)
 │   ├── public/
-│   │   ├── photos/           # Uploaded jewellery photos (max 35)
-│   │   └── reports/          # Saved customer report PDFs (created automatically)
+│   │   ├── photos/           # Uploaded jewellery photos (max 35, gitignored)
+│   │   └── reports/          # Saved customer Pavti PDFs (gitignored)
 │   ├── pom.xml
 │   └── src/main/java/com/MJ/demo/
-│       ├── config/           # Admin seed & MySQL nullable-column initializer
-│       ├── controller/       # AuthController, CustomerController, DashboardController, JewelleryPhotoController, MetalRateController, ShopSettingsController
+│       ├── config/           # CustomerSchemaInitializer
+│       ├── controller/       # Auth, Customer, Dashboard, JewelleryPhoto, MetalRate, PavtiShare, PublicShowroom, ShopSettings
 │       ├── dto/              # Request / response DTOs
-│       ├── entity/           # AppUser, UserRole, Customer, JewelleryPhoto, ShopSettings
+│       ├── entity/           # AppUser, UserRole, Customer, JewelleryPhoto, MetalRate, ShopSettings
 │       ├── exception/        # GlobalExceptionHandler & custom exceptions
-│       ├── repositorys/      # AppUserRepository, CustomerRepository, JewelleryPhotoRepository, ShopSettingsRepository
+│       ├── repositorys/      # AppUser, Customer, JewelleryPhoto, MetalRate, ShopSettings repositories
 │       ├── security/         # JwtService, JwtAuthenticationFilter, SecurityConfig
-│       └── services/         # CustomerService, DashboardService, JewelleryPhotoService, MetalRateService, ShopSettingsService
-└── frontend/                 # React 19 + Vite UI
+│       └── services/         # Customer, Dashboard, JewelleryPhoto, MetalRate, ShopSettings, WhatsApp services
+└── frontend/                 # React 19 + Vite + Three.js UI
+    ├── vercel.json           # /api/* proxy rewrite to Render & SPA fallback
+    ├── .env.example          # Env var template (.env is gitignored)
     ├── vite.config.js        # Dev proxy (/api -> http://localhost:8080)
     └── src/
         ├── api.js            # Auth + API client (HttpOnly cookie credentials)
-        ├── App.jsx           # Auth gate, role check & sidebar navigation
-        ├── components/       # LoginView, DashboardView, CustomersView, PhotosView, ProfileView, ReportModal, WhatsAppIcon
-        └── utils/format.js   # INR currency, date & string helpers
+        ├── App.jsx           # Routing (/ & /admin), auth gate & responsive navigation
+        ├── assets/           # cute-artisan.jpg
+        ├── components/       # HomeView, LoginView, DashboardView, CustomersView, RatesView, PhotosView, ProfileView, ReportModal, WhatsAppIcon
+        ├── features/
+        │   ├── hero3d/       # Lazy-loaded Three.js PBR 3D gold & silver hero scene
+        │   └── artisan/      # Live 4.8s animated gold necklace footer showcase
+        └── utils/            # format.js, pricing.js
 ```
 
 ## Security
@@ -34,9 +42,8 @@ demo/
 - **Admin-Only JWT Auth:** issued via `HttpOnly; SameSite=Lax` cookie (`mj_auth_token`) and also supported via `Authorization: Bearer <token>`.
 - Public customer signup/login is disabled — only `ADMIN` accounts can sign in and access any API (including jewellery photos & reports).
 
-### Default Local Admin Account
-- **Username:** `admin`
-- **Password:** stored as a BCrypt hash in MySQL (`users.password_hash`) and configured via `ADMIN_PASSWORD` (accepts plaintext or a pre-hashed BCrypt string).
+### Admin Account
+- Managed manually in MySQL (`users` table with `role = 'ADMIN'` and a BCrypt hash in `password_hash`). No automatic admin seeding runs on startup.
 
 ### Jewellery Photos
 - Stored on disk in `backend/public/photos/` with relative path saved in MySQL (`jewellery_photos.file_path`).
@@ -49,7 +56,6 @@ demo/
   - `JWT_SECRET` — strong random 32+ byte secret
   - `JWT_EXPIRATION_MS` — token expiry (default `28800000` / 8 hours)
   - `JWT_COOKIE_SECURE` — set to `true` when serving over HTTPS
-  - `ADMIN_USERNAME` / `ADMIN_PASSWORD` / `ADMIN_FULL_NAME`
 - **Frontend** (see `frontend/.env` / `frontend/.env.example`):
   - `VITE_WEBSITE_URL` — website link shared with customers on WhatsApp and printed on the Pavti PDF footer
 

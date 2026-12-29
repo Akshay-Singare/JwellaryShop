@@ -94,7 +94,7 @@ export default function CustomersView({
   useEffect(() => {
     let active = true;
     api
-      .getMetalRates(false)
+      .getMetalRates()
       .then((res) => {
         if (!active) return;
         applyLiveRates(res);
@@ -103,7 +103,7 @@ export default function CustomersView({
         if (!active) return;
         setRatesMeta({
           available: false,
-          note: 'Unable to fetch live rates right now. You can enter Total Price manually.',
+          note: 'No showroom rates saved yet. You can set them in the Rates tab or enter Total Price manually.',
         });
       })
       .finally(() => {
@@ -117,7 +117,7 @@ export default function CustomersView({
   async function refreshRates() {
     setRatesLoading(true);
     try {
-      const res = await api.getMetalRates(true);
+      const res = await api.getMetalRates();
       const nextRates = applyLiveRates(res);
       if (nextRates && form.reportWeightGrams) {
         const rate = getRatePerGram(form.reportCategory, goldPurity, nextRates, customKarat);
@@ -126,9 +126,9 @@ export default function CustomersView({
           setForm((prev) => ({ ...prev, reportTotalPrice: calc }));
         }
       }
-      notify('Live metal rates refreshed.', 'success');
+      notify('Showroom rates reloaded.', 'success');
     } catch {
-      notify('Could not refresh live rates.', 'error');
+      notify('Could not reload saved rates.', 'error');
     } finally {
       setRatesLoading(false);
     }
@@ -383,7 +383,7 @@ export default function CustomersView({
           <div className="live-rates-card">
             <div className="section-head-inline">
               <div>
-                <strong className="live-rates-heading">Today&apos;s Live Rates — Maharashtra</strong>
+                <strong className="live-rates-heading">Today&apos;s Showroom Rates</strong>
                 {ratesMeta?.updatedAt && (
                   <span className="live-rates-updated">
                     {' '}· Updated {formatDateTime(ratesMeta.updatedAt)}
@@ -396,7 +396,7 @@ export default function CustomersView({
                 onClick={refreshRates}
                 disabled={ratesLoading}
               >
-                {ratesLoading ? 'Fetching...' : 'Refresh Rates'}
+                {ratesLoading ? 'Loading...' : 'Reload Rates'}
               </button>
             </div>
 

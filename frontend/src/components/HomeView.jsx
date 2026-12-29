@@ -67,17 +67,12 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
       })
       .catch(() => {});
 
-    const fetchRates = () => {
-      api
-        .getPublicRates()
-        .then((res) => {
-          if (active) setRates(res);
-        })
-        .catch(() => {});
-    };
-
-    fetchRates();
-    const rateTimer = setInterval(fetchRates, 5 * 60 * 1000); // Auto-refresh every 5 minutes
+    api
+      .getPublicRates()
+      .then((res) => {
+        if (active) setRates(res);
+      })
+      .catch(() => {});
 
     api
       .getPublicPhotos()
@@ -93,7 +88,6 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
 
     return () => {
       active = false;
-      clearInterval(rateTimer);
     };
   }, []);
 
@@ -157,7 +151,9 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
                 </span>
               </div>
             ) : (
-              <span className="ticker-loading">Fetching live Gold &amp; Silver rates...</span>
+              <span className="ticker-loading">
+                Today&apos;s Gold &amp; Silver rates coming soon — call us for latest price
+              </span>
             )}
           </div>
         </div>
@@ -337,13 +333,15 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
                   </div>
                 </div>
                 <p className="hero-rates-foot">
-                  Maharashtra (Mumbai - Zaveri Bazar) live reference rates via All India Bullion
-                  (excl. making charges &amp; 3% GST). Auto-updates every 5 min.
+                  {rates.note || "Today's showroom rates (excl. making charges & 3% GST)."}
                   {rates.updatedAt ? ` Updated ${formatDateTime(rates.updatedAt)}.` : ''}
                 </p>
               </>
             ) : (
-              <p className="hero-rates-foot">Live rates are loading. Please check back in a moment.</p>
+              <p className="hero-rates-foot">
+                Showroom rates are being updated. Please call or WhatsApp us for today&apos;s exact
+                price.
+              </p>
             )}
           </aside>
         </div>

@@ -141,8 +141,12 @@ export const api = {
     return request(`/api/customers/${id}`, { method: 'DELETE' });
   },
 
-  getMetalRates(refresh = false) {
-    return request('/api/metal-rates', {}, { refresh });
+  getMetalRates() {
+    return request('/api/metal-rates');
+  },
+
+  updateMetalRates(payload) {
+    return request('/api/metal-rates', { method: 'PUT', body: payload });
   },
 
   async uploadCustomerReport(customerId, pdfBlob, reportNo, fileName = 'report.pdf') {

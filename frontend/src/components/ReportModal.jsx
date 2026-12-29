@@ -201,7 +201,7 @@ export default function ReportModal({ customer, onClose, onReportSaved, notify }
   useEffect(() => {
     let active = true;
     api
-      .getMetalRates(false)
+      .getMetalRates()
       .then((res) => {
         if (!active) return;
         applyRates(res);
@@ -224,12 +224,13 @@ export default function ReportModal({ customer, onClose, onReportSaved, notify }
   async function refreshRates() {
     setRatesLoading(true);
     try {
-      const res = await api.getMetalRates(true);
+      const res = await api.getMetalRates();
       applyRates(res);
+      notify?.('Showroom rates reloaded.', 'success');
     } catch {
       setRatesMeta({
         available: false,
-        note: 'Unable to refresh live rates right now. You can enter rates manually.',
+        note: 'Unable to reload saved rates right now. You can enter rates manually.',
       });
     } finally {
       setRatesLoading(false);
@@ -786,7 +787,7 @@ export default function ReportModal({ customer, onClose, onReportSaved, notify }
                   onClick={refreshRates}
                   disabled={ratesLoading}
                 >
-                  {ratesLoading ? 'Fetching...' : 'Refresh Live Rates'}
+                  {ratesLoading ? 'Loading...' : 'Reload Rates'}
                 </button>
               </div>
               {ratesMeta?.note && <p className="rate-note">{ratesMeta.note}</p>}

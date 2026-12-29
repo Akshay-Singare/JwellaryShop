@@ -37,9 +37,4 @@ app:
     expiration-ms: ${JWT_EXPIRATION_MS:28800000}
     cookie-name: mj_auth_token
     cookie-secure: ${JWT_COOKIE_SECURE:true}
-  admin:
-    username: ${ADMIN_USERNAME:admin}
-    # Accepts either a pre-hashed BCrypt string ($2a$/$2b$/$2y$) or a plaintext password via ADMIN_PASSWORD env var
-    password: '${ADMIN_PASSWORD:$2a$12$tusME7mT26.X.B0wE2wsUupskyDawDswvL4Hy4xtDKOZl/M51654e}'
-    full-name: ${ADMIN_FULL_NAME:MJ Admin}
 
