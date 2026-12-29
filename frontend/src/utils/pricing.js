@@ -73,7 +73,6 @@ export function getRatePerGram(category, purity, rates, customKarat = '') {
     return rates.gold22k ?? '';
   }
   if (category === 'Silver') return rates.silverPerGram ?? '';
-  if (category === 'Platinum') return rates.platinumPerGram ?? '';
   return '';
 }
 
@@ -86,7 +85,6 @@ export function getRateLabel(category, purity, customKarat = '') {
     return `Gold ${purity || '22K'}`;
   }
   if (category === 'Silver') return 'Silver';
-  if (category === 'Platinum') return 'Platinum';
   return '';
 }
 

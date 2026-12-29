@@ -21,6 +21,33 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
+.brand-home-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: transparent;
+  border: 0;
+  padding: 4px;
+  margin: -4px;
+  border-radius: 10px;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.brand-home-btn:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.brand-home-btn:hover .brand-name {
+  color: #f6dc93;
+}
+
+.mobile-brand.brand-home-btn {
+  gap: 10px;
+}
+
 .brand-mark {
   width: 40px;
   height: 40px;
@@ -1335,10 +1362,6 @@ th {
   border-left: 3px solid #64748b;
 }
 
-.mj-rate-platinum {
-  border-left: 3px solid #0284c7;
-}
-
 /* Customer strip */
 .mj-customer-strip {
   display: flex;
@@ -2075,10 +2098,6 @@ th {
   color: #e2e8f0;
 }
 
-.plat-accent {
-  color: #7dd3fc;
-}
-
 .hero-rates-foot {
   margin: 12px 0 0;
   font-size: 0.71rem;
@@ -2720,11 +2739,6 @@ th {
   padding-left: 12px;
 }
 
-.hero-rate-plat {
-  border-left: 3px solid #7dd3fc;
-  padding-left: 12px;
-}
-
 @media (max-width: 820px) {
   /* Bottom tab bar for one-thumb Admin navigation */
   .mobile-bottom-nav {
@@ -2960,10 +2974,6 @@ th {
 
   .hero-rate-silver {
     border-left: 3px solid #cbd5e1;
-  }
-
-  .hero-rate-plat {
-    border-left: 3px solid #7dd3fc;
   }
 
   /* Keep showroom pillars as a sleek 2x2 luxury grid even on narrow phones */

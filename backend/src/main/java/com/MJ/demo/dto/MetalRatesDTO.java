@@ -19,5 +19,4 @@ public class MetalRatesDTO {
     private BigDecimal gold22kPerGram;
     private BigDecimal gold18kPerGram;
     private BigDecimal silverPerGram;
-    private BigDecimal platinumPerGram;
 }

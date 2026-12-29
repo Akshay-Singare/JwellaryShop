@@ -222,13 +222,21 @@ export default function App() {
   return (
     <div className="app-shell">
       <div className="mobile-admin-bar">
-        <div className="mobile-brand">
+        <button
+          type="button"
+          className="mobile-brand brand-home-btn"
+          title="Go to website home page"
+          onClick={() => {
+            setMobileMenuOpen(false);
+            navigate('home');
+          }}
+        >
           <div className="brand-mark brand-mark-sm">MJ</div>
           <div>
             <div className="brand-name">MJ Jewellers</div>
             <div className="brand-sub">Admin Console</div>
           </div>
-        </div>
+        </button>
         <button
           type="button"
           className="mobile-menu-btn"
@@ -255,11 +263,21 @@ export default function App() {
 
       <aside className={`sidebar ${mobileMenuOpen ? 'is-open' : ''}`}>
         <div className="brand">
-          <div className="brand-mark">MJ</div>
-          <div>
-            <div className="brand-name">MJ Jewellers</div>
-            <div className="brand-sub">Admin Console</div>
-          </div>
+          <button
+            type="button"
+            className="brand-home-btn"
+            title="Go to website home page"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              navigate('home');
+            }}
+          >
+            <div className="brand-mark">MJ</div>
+            <div>
+              <div className="brand-name">MJ Jewellers</div>
+              <div className="brand-sub">Admin Console</div>
+            </div>
+          </button>
           <button
             type="button"
             className="sidebar-close-btn"
@@ -288,16 +306,6 @@ export default function App() {
               {item.label}
             </button>
           ))}
-          <button
-            type="button"
-            className="nav-link"
-            onClick={() => {
-              setMobileMenuOpen(false);
-              navigate('home');
-            }}
-          >
-            View Website
-          </button>
         </nav>
 
         <div className="sidebar-footer">

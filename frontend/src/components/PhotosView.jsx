@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api';
 import { formatDateTime } from '../utils/format';
 
-const PHOTO_CATEGORIES = ['Gold', 'Silver', 'Platinum', 'Diamond', 'Other'];
+const PHOTO_CATEGORIES = ['Gold', 'Silver', 'Diamond', 'Other'];
 const MAX_FALLBACK = 35;
 
 function formatBytes(bytes) {

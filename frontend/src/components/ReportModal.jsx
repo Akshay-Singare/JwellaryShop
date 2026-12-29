@@ -17,7 +17,7 @@ import {
 } from '../utils/pricing';
 import WhatsAppIcon from './WhatsAppIcon';
 
-const ITEM_CATEGORIES = ['Gold', 'Silver', 'Platinum', 'Diamond', 'Other'];
+const ITEM_CATEGORIES = ['Gold', 'Silver', 'Diamond', 'Other'];
 const GOLD_PURITIES = [
   { id: '24K', label: '24K Gold' },
   { id: '22K', label: '22K Gold' },
@@ -28,7 +28,7 @@ const DEFAULT_REPORT_NOTE = '';
 
 const DEFAULT_SHOP = {
   name: 'MJ JEWELLERS',
-  tagline: 'Fine Gold · Silver · Platinum',
+  tagline: 'Fine Gold · Silver',
   address: 'Apna Corner, Near Hanuman Mandir, Khandoba Bazar, Parbhani - 431401',
   phone: '7888255432',
   email: '',
@@ -133,7 +133,6 @@ export default function ReportModal({ customer, onClose, onReportSaved, notify }
     gold22k: '',
     gold18k: '',
     silverPerGram: '',
-    platinumPerGram: '',
   });
 
   const [busyAction, setBusyAction] = useState('');
@@ -195,7 +194,6 @@ export default function ReportModal({ customer, onClose, onReportSaved, notify }
         gold22k: res.gold22kPerGram ?? '',
         gold18k: res.gold18kPerGram ?? '',
         silverPerGram: res.silverPerGram ?? '',
-        platinumPerGram: res.platinumPerGram ?? '',
       });
     }
   }
@@ -399,7 +397,7 @@ export default function ReportModal({ customer, onClose, onReportSaved, notify }
       ``,
       `Your digital Pavti PDF (No: ${reportNo}) is attached with this message for your records.`,
       ``,
-      `Explore our latest designs & live Gold, Silver & Platinum rates:`,
+      `Explore our latest designs & live Gold & Silver rates:`,
       websiteUrl,
       ``,
       `Warm regards,`,
@@ -820,17 +818,6 @@ export default function ReportModal({ customer, onClose, onReportSaved, notify }
                     onChange={(e) => updateRate('silverPerGram', e.target.value)}
                   />
                 </div>
-                <div className="field">
-                  <label htmlFor="rate-plat">Platinum (₹/g)</label>
-                  <input
-                    id="rate-plat"
-                    type="number"
-                    step="0.01"
-                    className="input"
-                    value={rates.platinumPerGram}
-                    onChange={(e) => updateRate('platinumPerGram', e.target.value)}
-                  />
-                </div>
               </div>
             </div>
 
@@ -1030,7 +1017,7 @@ export default function ReportModal({ customer, onClose, onReportSaved, notify }
                   <div>
                     <div className="mj-brand-title">{shop.name || 'MJ JEWELLERS'}</div>
                     <div className="mj-brand-tagline">
-                      {shop.tagline || 'Fine Gold · Silver · Platinum'}
+                      {shop.tagline || 'Fine Gold · Silver'}
                     </div>
                   </div>
                 </div>
@@ -1096,18 +1083,16 @@ export default function ReportModal({ customer, onClose, onReportSaved, notify }
                     <span>Gold 22K</span>
                     <strong>{rates.gold22k !== '' ? `${formatCurrency(rates.gold22k)}/g` : '—'}</strong>
                   </div>
+                  <div className="mj-rate-box mj-rate-gold">
+                    <span>Gold 18K</span>
+                    <strong>{rates.gold18k !== '' ? `${formatCurrency(rates.gold18k)}/g` : '—'}</strong>
+                  </div>
                   <div className="mj-rate-box mj-rate-silver">
                     <span>Silver</span>
                     <strong>
                       {rates.silverPerGram !== '' ? `${formatCurrency(rates.silverPerGram)}/g` : '—'}
                     </strong>
                     {silverPerKg !== null && <small>{formatCurrency(silverPerKg)}/kg</small>}
-                  </div>
-                  <div className="mj-rate-box mj-rate-platinum">
-                    <span>Platinum</span>
-                    <strong>
-                      {rates.platinumPerGram !== '' ? `${formatCurrency(rates.platinumPerGram)}/g` : '—'}
-                    </strong>
                   </div>
                 </div>
               </div>

@@ -10,7 +10,7 @@ import {
 import ReportModal from './ReportModal';
 import WhatsAppIcon from './WhatsAppIcon';
 
-const ITEM_CATEGORIES = ['Gold', 'Silver', 'Platinum', 'Diamond', 'Other'];
+const ITEM_CATEGORIES = ['Gold', 'Silver', 'Diamond', 'Other'];
 const GOLD_PURITIES = [
   { id: '24K', label: '24K Gold' },
   { id: '22K', label: '22K Gold' },
@@ -74,7 +74,6 @@ export default function CustomersView({
     gold22k: '',
     gold18k: '',
     silverPerGram: '',
-    platinumPerGram: '',
   });
 
   function applyLiveRates(res) {
@@ -85,7 +84,6 @@ export default function CustomersView({
         gold22k: res.gold22kPerGram ?? '',
         gold18k: res.gold18kPerGram ?? '',
         silverPerGram: res.silverPerGram ?? '',
-        platinumPerGram: res.platinumPerGram ?? '',
       };
       setRates(nextRates);
       return nextRates;
@@ -381,7 +379,7 @@ export default function CustomersView({
             <span>Pavti Details (Saved in Database)</span>
           </div>
 
-          {/* Live Gold / Silver / Platinum Rates Bar */}
+          {/* Live Gold / Silver Rates Bar */}
           <div className="live-rates-card">
             <div className="section-head-inline">
               <div>
@@ -419,12 +417,6 @@ export default function CustomersView({
                 <span>Silver</span>
                 <strong>
                   {rates.silverPerGram !== '' ? `${formatCurrency(rates.silverPerGram)}/g` : '—'}
-                </strong>
-              </div>
-              <div className="form-rate-chip mj-rate-platinum">
-                <span>Platinum</span>
-                <strong>
-                  {rates.platinumPerGram !== '' ? `${formatCurrency(rates.platinumPerGram)}/g` : '—'}
                 </strong>
               </div>
             </div>

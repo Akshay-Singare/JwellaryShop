@@ -16,7 +16,7 @@ public class ShopSettings {
 
     public static final Long SINGLETON_ID = 1L;
     public static final String DEFAULT_SHOP_NAME = "MJ JEWELLERS";
-    public static final String DEFAULT_TAGLINE = "Fine Gold · Silver · Platinum";
+    public static final String DEFAULT_TAGLINE = "Fine Gold · Silver";
     public static final String DEFAULT_ADDRESS = "Apna Corner, Near Hanuman Mandir, Khandoba Bazar, Parbhani - 431401";
     public static final String DEFAULT_PHONE = "7888255432";
 

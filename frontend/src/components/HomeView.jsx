@@ -4,12 +4,12 @@ import { formatCurrency, formatDateTime } from '../utils/format';
 import { fromPaise, toPaise } from '../utils/pricing';
 import WhatsAppIcon from './WhatsAppIcon';
 
-const CATEGORIES = ['All', 'Gold', 'Silver', 'Platinum', 'Diamond', 'Other'];
+const CATEGORIES = ['All', 'Gold', 'Silver', 'Diamond', 'Other'];
 const CURRENT_YEAR = new Date().getFullYear();
 
 const FALLBACK_SHOP = {
   shopName: 'MJ JEWELLERS',
-  tagline: 'Fine Gold · Silver · Platinum',
+  tagline: 'Fine Gold · Silver',
   address: 'Apna Corner, Near Hanuman Mandir, Khandoba Bazar, Parbhani - 431401',
   phone: '7888255432',
   email: '',
@@ -40,12 +40,17 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
       })
       .catch(() => {});
 
-    api
-      .getPublicRates()
-      .then((res) => {
-        if (active) setRates(res);
-      })
-      .catch(() => {});
+    const fetchRates = () => {
+      api
+        .getPublicRates()
+        .then((res) => {
+          if (active) setRates(res);
+        })
+        .catch(() => {});
+    };
+
+    fetchRates();
+    const rateTimer = setInterval(fetchRates, 5 * 60 * 1000); // Auto-refresh every 5 minutes
 
     api
       .getPublicPhotos()
@@ -61,6 +66,7 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
 
     return () => {
       active = false;
+      clearInterval(rateTimer);
     };
   }, []);
 
@@ -127,14 +133,9 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
                   <em>Silver</em>
                   <strong>{formatCurrency(rates.silverPerGram)}/g</strong>
                 </span>
-                <span className="ticker-sep" />
-                <span className="ticker-item">
-                  <em>Platinum</em>
-                  <strong>{formatCurrency(rates.platinumPerGram)}/g</strong>
-                </span>
               </div>
             ) : (
-              <span className="ticker-loading">Fetching live Gold, Silver &amp; Platinum rates...</span>
+              <span className="ticker-loading">Fetching live Gold &amp; Silver rates...</span>
             )}
           </div>
         </div>
@@ -148,7 +149,7 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
             <div>
               <div className="home-brand-name">{shop.shopName || 'MJ JEWELLERS'}</div>
               <div className="home-brand-sub">
-                {shop.tagline || 'Fine Gold · Silver · Platinum'}
+                {shop.tagline || 'Fine Gold · Silver'}
               </div>
             </div>
           </a>
@@ -168,7 +169,7 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
         <div className="home-container home-hero-grid">
           <div className="home-hero-copy">
             <span className="home-eyebrow">Parbhani · Maharashtra</span>
-            <h1>Elegance Forged in Pure Gold, Silver &amp; Platinum</h1>
+            <h1>Elegance Forged in Pure Gold &amp; Silver</h1>
             <p className="home-hero-sub">
               Discover handcrafted jewellery designs and check transparent live market rates before
               visiting our showroom.
@@ -247,18 +248,10 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
                       {formatCurrency(rates.silverPerGram)}
                     </span>
                   </div>
-                  <div className="hero-rate-row hero-rate-plat">
-                    <div>
-                      <strong>Platinum</strong>
-                      <small>per gram</small>
-                    </div>
-                    <span className="hero-rate-val plat-accent">
-                      {formatCurrency(rates.platinumPerGram)}
-                    </span>
-                  </div>
                 </div>
                 <p className="hero-rates-foot">
-                  Base live INR/g spot rates (excl. import duty, making charges &amp; 3% GST).
+                  Maharashtra (Mumbai - Zaveri Bazar) live reference rates via All India Bullion
+                  (excl. making charges &amp; 3% GST). Auto-updates every 5 min.
                   {rates.updatedAt ? ` Updated ${formatDateTime(rates.updatedAt)}.` : ''}
                 </p>
               </>
@@ -274,7 +267,7 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
         <div className="home-container home-pillars-grid">
           <div className="pillar-item">
             <strong>Live Market Rates</strong>
-            <span>Real-time Gold, Silver &amp; Platinum prices in INR/g</span>
+            <span>Real-time Gold &amp; Silver prices in INR/g</span>
           </div>
           <div className="pillar-item">
             <strong>Transparent Pricing</strong>
@@ -367,7 +360,7 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
         <div className="home-container home-footer-inner">
           <div>
             <h3>{shop.shopName || 'MJ JEWELLERS'}</h3>
-            <p>{shop.tagline || 'Fine Gold · Silver · Platinum'}</p>
+            <p>{shop.tagline || 'Fine Gold · Silver'}</p>
             {shop.address && <p className="home-footer-detail">{shop.address}</p>}
           </div>
           <div className="home-footer-right">

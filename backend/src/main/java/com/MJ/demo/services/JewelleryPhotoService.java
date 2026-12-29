@@ -144,6 +144,7 @@ public class JewelleryPhotoService {
 
             Path storageRoot = Paths.get(photosStorageDir).toAbsolutePath().normalize();
             String oldFilePath = photo.getFilePath();
+            String oldFileName = photo.getFileName();
 
             try {
                 Files.createDirectories(storageRoot);
@@ -165,14 +166,12 @@ public class JewelleryPhotoService {
             photo.setFileSize(file.getSize());
 
             // Safely remove old image file after new one is saved
-            if (oldFilePath != null && !oldFilePath.isBlank()) {
-                Path oldResolved = storageRoot.resolve(Paths.get(oldFilePath).getFileName()).normalize();
-                if (oldResolved.startsWith(storageRoot) && !oldResolved.getFileName().toString().equals(newFileName)) {
-                    try {
-                        Files.deleteIfExists(oldResolved);
-                    } catch (IOException ex) {
-                        log.warn("Could not delete replaced photo file {}: {}", oldResolved, ex.getMessage());
-                    }
+            Path oldResolved = resolveStoredPath(storageRoot, oldFilePath, oldFileName);
+            if (oldResolved != null && !oldResolved.getFileName().toString().equals(newFileName)) {
+                try {
+                    Files.deleteIfExists(oldResolved);
+                } catch (IOException ex) {
+                    log.warn("Could not delete replaced photo file {}: {}", oldResolved, ex.getMessage());
                 }
             }
         }
@@ -185,10 +184,9 @@ public class JewelleryPhotoService {
                 .orElseThrow(() -> new ResourceNotFoundException("Photo not found with ID: " + id));
 
         Path storageRoot = Paths.get(photosStorageDir).toAbsolutePath().normalize();
-        Path fileNamePath = Paths.get(photo.getFilePath()).getFileName();
-        Path resolved = storageRoot.resolve(fileNamePath).normalize();
+        Path resolved = resolveStoredPath(storageRoot, photo.getFilePath(), photo.getFileName());
 
-        if (!resolved.startsWith(storageRoot) || !Files.exists(resolved)) {
+        if (resolved == null || !Files.exists(resolved)) {
             throw new ResourceNotFoundException("Photo file not found on server.");
         }
 
@@ -206,12 +204,12 @@ public class JewelleryPhotoService {
                 .orElseThrow(() -> new ResourceNotFoundException("Photo not found with ID: " + id));
 
         Path storageRoot = Paths.get(photosStorageDir).toAbsolutePath().normalize();
-        Path fileNamePath = Paths.get(photo.getFilePath()).getFileName();
-        Path resolved = storageRoot.resolve(fileNamePath).normalize();
+        Path resolved = resolveStoredPath(storageRoot, photo.getFilePath(), photo.getFileName());
 
-        if (resolved.startsWith(storageRoot)) {
+        boolean fileDeleted = false;
+        if (resolved != null) {
             try {
-                Files.deleteIfExists(resolved);
+                fileDeleted = Files.deleteIfExists(resolved);
             } catch (IOException ex) {
                 log.warn("Could not delete photo file {}: {}", resolved, ex.getMessage());
             }
@@ -222,8 +220,25 @@ public class JewelleryPhotoService {
         return Map.of(
                 "id", id,
                 "message", "Photo deleted successfully.",
+                "fileDeleted", fileDeleted,
                 "remaining", remaining
         );
+    }
+
+    private Path resolveStoredPath(Path storageRoot, String filePath, String fallbackFileName) {
+        String candidate = null;
+        if (filePath != null && !filePath.isBlank()) {
+            String normalized = filePath.replace('\\', '/');
+            int lastSlash = normalized.lastIndexOf('/');
+            candidate = lastSlash >= 0 ? normalized.substring(lastSlash + 1) : normalized;
+        } else if (fallbackFileName != null && !fallbackFileName.isBlank()) {
+            candidate = fallbackFileName.trim();
+        }
+        if (candidate == null || candidate.isBlank()) {
+            return null;
+        }
+        Path resolved = storageRoot.resolve(candidate).normalize();
+        return resolved.startsWith(storageRoot) ? resolved : null;
     }
 
     private String detectImageType(MultipartFile file) {

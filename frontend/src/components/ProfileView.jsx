@@ -15,7 +15,7 @@ export default function ProfileView({ currentUser, onProfileUpdated, onConnectio
   // Shop settings form (stored in MySQL)
   const [shop, setShop] = useState({
     shopName: 'MJ JEWELLERS',
-    tagline: 'Fine Gold · Silver · Platinum',
+    tagline: 'Fine Gold · Silver',
     phone: '7888255432',
     address: 'Apna Corner, Near Hanuman Mandir, Khandoba Bazar, Parbhani - 431401',
     email: '',
