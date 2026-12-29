@@ -1,0 +1,546 @@
+.girvi-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 14px;
+}
+
+.girvi-kpi-sub {
+  font-size: 0.78rem;
+  color: #7c7166;
+  margin-top: 2px;
+}
+
+.girvi-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.girvi-pill {
+  border: 1px solid #dfd2be;
+  background: #fffdf9;
+  color: #55483a;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.girvi-pill:hover {
+  border-color: #c29542;
+  color: #1d1814;
+}
+
+.girvi-pill.active {
+  background: linear-gradient(135deg, #2b231c, #171310);
+  border-color: #c29542;
+  color: #f6dc93;
+}
+
+.girvi-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.girvi-status-active {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b55;
+}
+
+.girvi-status-partial {
+  background: #e0f2fe;
+  color: #075985;
+  border: 1px solid #0ea5e955;
+}
+
+.girvi-status-closed {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #22c55e55;
+}
+
+.girvi-cell-primary {
+  font-weight: 700;
+  color: #1c1917;
+}
+
+.girvi-cell-sub {
+  font-size: 0.78rem;
+  color: #7c7166;
+  margin-top: 2px;
+}
+
+.girvi-packet-chip {
+  display: inline-block;
+  background: #f5efe3;
+  border: 1px solid #e1d2b6;
+  color: #5b4319;
+  font-size: 0.73rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.girvi-modal {
+  width: min(920px, 100%);
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+}
+
+.girvi-modal-receipt {
+  overflow: hidden;
+}
+
+.girvi-modal-receipt > .modal-header,
+.girvi-modal-receipt > .girvi-receipt-controls {
+  flex-shrink: 0;
+}
+
+.girvi-receipt-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background: #ece6db;
+  padding: 20px 18px 28px;
+}
+
+.girvi-modal-body {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.girvi-section {
+  background: #fcfaf6;
+  border: 1px solid #ebe1d2;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.girvi-section-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #3a2d1b;
+  letter-spacing: 0.02em;
+}
+
+.girvi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.girvi-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.girvi-col-span-2 {
+  grid-column: span 2;
+}
+
+.girvi-col-span-all {
+  grid-column: 1 / -1;
+}
+
+.girvi-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid #ebe1d2;
+  padding-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.girvi-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 10px;
+  background: linear-gradient(135deg, #211b16, #14110e);
+  color: #f9f3e8;
+  border: 1px solid rgba(212, 166, 74, 0.35);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.girvi-summary-item span {
+  display: block;
+  font-size: 0.72rem;
+  color: #c8bba6;
+  margin-bottom: 3px;
+}
+
+.girvi-summary-item strong {
+  font-size: 1rem;
+  color: #f6dc93;
+}
+
+.girvi-calc-box {
+  background: #fff8e7;
+  border: 1px solid #ebd29b;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.86rem;
+  color: #4f3a15;
+}
+
+.girvi-payment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.girvi-payment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid #e7decb;
+  border-radius: 10px;
+}
+
+.girvi-modal-footer {
+  padding: 14px 22px;
+  border-top: 1px solid #ebe1d2;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: #faf7f2;
+  border-radius: 0 0 16px 16px;
+}
+
+.girvi-input-error {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12) !important;
+}
+
+.girvi-interest-preview {
+  background: linear-gradient(135deg, #fff9ea, #fdf2d4);
+  border: 1px solid #e2c074;
+  border-radius: 12px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.girvi-interest-preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: #4a3511;
+}
+
+.girvi-interest-mode-tag {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #7c5615;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid #dfc17f;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.girvi-interest-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  align-items: center;
+}
+
+.girvi-interest-stat {
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid #ead8b0;
+  border-radius: 9px;
+  padding: 9px 11px;
+}
+
+.girvi-interest-stat span {
+  display: block;
+  font-size: 0.73rem;
+  color: #6b5835;
+  margin-bottom: 2px;
+}
+
+.girvi-interest-stat strong {
+  font-size: 1rem;
+  color: #241b11;
+}
+
+.girvi-interest-stat-total {
+  background: linear-gradient(135deg, #241d17, #15110e);
+  border-color: #c79a3f;
+}
+
+.girvi-interest-stat-total span {
+  color: #d6c5a3;
+}
+
+.girvi-interest-stat-total strong {
+  color: #f6dc93;
+  font-size: 1.06rem;
+}
+
+.girvi-interest-hint {
+  font-size: 0.8rem;
+  color: #6e572b;
+  grid-column: span 2;
+}
+
+/* Printable Girvi PDF Card */
+.girvi-receipt-card {
+  width: 720px;
+  max-width: 100%;
+  margin: 0 auto;
+  flex-shrink: 0;
+  background: #fff;
+  color: #1c1917;
+  border: 1px solid #d9c6a3;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+}
+
+.girvi-receipt-footer {
+  background: linear-gradient(135deg, #211b16, #14110e);
+  color: #e8dcc8;
+  border-top: 2px solid #c99a3e;
+  padding: 14px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 20px;
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.girvi-receipt-footer-brand {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #f6dc93;
+  margin-bottom: 2px;
+}
+
+.girvi-receipt-footer-right {
+  text-align: right;
+}
+
+.girvi-receipt-footer-right strong {
+  color: #f6dc93;
+}
+
+.girvi-receipt-footer-web {
+  color: #c9b592;
+  font-size: 0.73rem;
+  margin-top: 2px;
+}
+
+.girvi-receipt-body {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.girvi-receipt-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.girvi-receipt-box {
+  background: #fcfaf6;
+  border: 1px solid #e7dac3;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 0.86rem;
+}
+
+.girvi-receipt-box h4 {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #8f671e;
+}
+
+.girvi-receipt-kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 3px 0;
+  border-bottom: 1px dashed #ebe2d2;
+}
+
+.girvi-receipt-kv:last-child {
+  border-bottom: none;
+}
+
+.girvi-receipt-total-bar {
+  background: linear-gradient(135deg, #211b16, #14110e);
+  color: #fff;
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #c99a3e;
+}
+
+.girvi-receipt-total-bar strong {
+  color: #f6dc93;
+  font-size: 1.2rem;
+}
+
+.girvi-receipt-contact-strip {
+  font-size: 0.8rem;
+  color: #5c5044;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  border-bottom: 1px solid #ece2d1;
+  padding-bottom: 8px;
+}
+
+.girvi-receipt-total-label {
+  font-size: 0.74rem;
+  color: #cbbda7;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.girvi-receipt-total-right {
+  text-align: right;
+  font-size: 0.82rem;
+  color: #e6dbc8;
+}
+
+.girvi-receipt-total-right strong {
+  font-size: 0.95rem;
+}
+
+.girvi-closed-text {
+  color: #86efac !important;
+  font-size: 0.9rem !important;
+}
+
+.girvi-pending-amount {
+  color: #9a3412;
+}
+
+.girvi-pending-actions {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.girvi-receipt-terms {
+  font-size: 0.76rem;
+  color: #5b5046;
+  line-height: 1.5;
+  background: #f9f5ee;
+  border-left: 3px solid #c5973b;
+  padding: 8px 12px;
+  border-radius: 4px;
+}
+
+.girvi-signature-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 32px;
+  margin-top: 22px;
+  padding-top: 10px;
+}
+
+.girvi-sign-line {
+  border-top: 1px solid #9d8b72;
+  padding-top: 6px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: #52473c;
+  font-weight: 600;
+}
+
+.girvi-receipt-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #f7f3eb;
+  border-bottom: 1px solid #e5dac7;
+}
+
+@media (max-width: 760px) {
+  .girvi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .girvi-col-span-2 {
+    grid-column: span 2;
+  }
+
+  .girvi-modal-body {
+    padding: 14px;
+  }
+
+  .girvi-receipt-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .girvi-grid,
+  .girvi-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .girvi-col-span-2 {
+    grid-column: span 1;
+  }
+
+  .girvi-payment-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .girvi-modal-footer {
+    padding: 12px 14px;
+  }
+}

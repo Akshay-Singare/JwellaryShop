@@ -2858,7 +2858,10 @@ th {
   /* Bottom tab bar for one-thumb Admin navigation */
   .mobile-bottom-nav {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(7, minmax(56px, 1fr));
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
     position: fixed;
     left: 0;
     right: 0;

@@ -3,6 +3,8 @@ import { api, setUnauthorizedHandler } from './api';
 import BrandLogo from './components/BrandLogo';
 import CustomersView from './components/CustomersView';
 import DashboardView from './components/DashboardView';
+import GirviView from './features/girvi/GirviView';
+import PendingInterestView from './features/girvi/PendingInterestView';
 import HomeView from './components/HomeView';
 import LoginView from './components/LoginView';
 import PhotosView from './components/PhotosView';
@@ -13,6 +15,8 @@ import './App.css';
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', shortLabel: 'Home', subtitle: 'Total customers, search, manage, and send Pavti PDFs' },
   { id: 'customers', label: 'Add Customer', shortLabel: 'Add', subtitle: 'Add a new customer entry and create a Pavti' },
+  { id: 'girvi', label: 'Girvi / तारण', shortLabel: 'Girvi', subtitle: 'Manage pledged ornaments, monthly interest, payments, and release receipts' },
+  { id: 'pending-interest', label: 'Pending Interest', shortLabel: 'Interest', subtitle: '1st-of-month pending interest: add to amount, mark paid, or send WhatsApp reminder' },
   { id: 'rates', label: 'Gold & Silver Rates', shortLabel: 'Rates', subtitle: 'Set today’s showroom Gold & Silver rates' },
   { id: 'photos', label: 'Jewellery Photos', shortLabel: 'Photos', subtitle: 'Upload and manage jewellery photos (max 35)' },
   { id: 'profile', label: 'Profile & Settings', shortLabel: 'Profile', subtitle: 'Manage your admin account, password, and shop details' },
@@ -33,6 +37,23 @@ function NavIcon({ id }) {
         <circle cx="12" cy="8" r="4" />
         <path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6" />
         <path d="M19 4v4M17 6h4" />
+      </svg>
+    );
+  }
+  if (id === 'girvi') {
+    return (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M4 10h16v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10Z" />
+        <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+        <circle cx="12" cy="15" r="1.4" />
+      </svg>
+    );
+  }
+  if (id === 'pending-interest') {
+    return (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M12 7.5V12l3 2" />
       </svg>
     );
   }
@@ -414,6 +435,20 @@ export default function App() {
               onCustomerDeleted={handleCustomerDeleted}
               onDataChanged={handleDataChanged}
               onConnectionChange={setBackendOnline}
+              notify={notify}
+            />
+          )}
+          {activeTab === 'girvi' && (
+            <GirviView
+              onConnectionChange={setBackendOnline}
+              refreshKey={refreshKey}
+              notify={notify}
+            />
+          )}
+          {activeTab === 'pending-interest' && (
+            <PendingInterestView
+              onConnectionChange={setBackendOnline}
+              refreshKey={refreshKey}
               notify={notify}
             />
           )}

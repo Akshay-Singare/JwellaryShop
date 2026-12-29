@@ -344,4 +344,76 @@ export const api = {
   getPhotoFileUrl(id) {
     return buildUrl(`/api/photos/${id}/file`);
   },
+
+  getGirviSummary() {
+    return request('/api/girvi/summary');
+  },
+
+  getGirviPage({ search = '', status = '', page = 0, size = 10 } = {}) {
+    return request('/api/girvi', {}, { search, status, page, size });
+  },
+
+  getGirviById(id) {
+    return request(`/api/girvi/${id}`);
+  },
+
+  createGirvi(payload) {
+    return request('/api/girvi', { method: 'POST', body: payload });
+  },
+
+  updateGirvi(id, payload) {
+    return request(`/api/girvi/${id}`, { method: 'PUT', body: payload });
+  },
+
+  addGirviPayment(girviId, payload) {
+    return request(`/api/girvi/${girviId}/payments`, { method: 'POST', body: payload });
+  },
+
+  deleteGirviPayment(girviId, paymentId) {
+    return request(`/api/girvi/${girviId}/payments/${paymentId}`, { method: 'DELETE' });
+  },
+
+  closeGirvi(girviId, payload) {
+    return request(`/api/girvi/${girviId}/close`, { method: 'POST', body: payload });
+  },
+
+  async downloadGirviExport() {
+    const path = '/api/girvi/export';
+    const url = buildUrl(path);
+    const requestToken = authStorage.getToken();
+    let response;
+    try {
+      response = await fetch(url, {
+        method: 'GET',
+        credentials: 'include',
+        headers: buildAuthHeaders(requestToken),
+      });
+    } catch {
+      throw createNetworkError();
+    }
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        handleUnauthorized(path, requestToken, 'Unauthorized');
+      }
+      throw new Error(`Failed to export Girvi backup (${response.status})`);
+    }
+    return response.blob();
+  },
+
+  getPendingInterests(search = '') {
+    return request('/api/girvi/pending-interest', {}, { search });
+  },
+
+  generatePendingInterests() {
+    return request('/api/girvi/pending-interest/generate', { method: 'POST' });
+  },
+
+  addPendingInterestToPrincipal(id) {
+    return request(`/api/girvi/pending-interest/${id}/add-to-principal`, { method: 'POST' });
+  },
+
+  markPendingInterestPaid(id) {
+    return request(`/api/girvi/pending-interest/${id}/mark-paid`, { method: 'POST' });
+  },
 };
