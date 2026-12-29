@@ -374,34 +374,51 @@ export default function ReportModal({ customer, onClose, onReportSaved, notify }
   }
 
   function getWebsiteUrl() {
-    const envUrl = (import.meta.env.VITE_WEBSITE_URL || '').trim();
+    const fallbackUrl = 'https://jwellary-shop-2uooffyje-projects-a003.vercel.app';
+    const envUrl = (import.meta.env.VITE_WEBSITE_URL || '').trim().replace(/\/+$/, '');
+    const isLocalUrl = (u) => /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(u);
+
     if (envUrl) {
-      return envUrl.startsWith('http') ? envUrl : `https://${envUrl}`;
+      const normalized = envUrl.startsWith('http') ? envUrl : `https://${envUrl}`;
+      if (!isLocalUrl(normalized)) return normalized;
     }
-    const raw = (shop.email || '').trim();
-    if (raw && (raw.startsWith('http://') || raw.startsWith('https://') || raw.includes('.'))) {
-      if (raw.includes('@')) return window.location.origin;
-      return raw.startsWith('http') ? raw : `https://${raw}`;
+
+    const raw = (shop.email || '').trim().replace(/\/+$/, '');
+    if (raw && !raw.includes('@') && raw.includes('.')) {
+      const normalized = raw.startsWith('http') ? raw : `https://${raw}`;
+      if (!isLocalUrl(normalized)) return normalized;
     }
-    return window.location.origin;
+
+    if (typeof window !== 'undefined' && !isLocalUrl(window.location.origin)) {
+      return window.location.origin;
+    }
+
+    return fallbackUrl;
   }
 
   function buildWhatsAppGreeting() {
-    const shopTitle = shop.name || 'MJ JEWELLERS';
+    const marathiBrand = 'श्री महाविष्णु ज्वेलर्स';
+    const marathiAddress = 'अपना कॉर्नर, हनुमान मंदिराजवळ, खंडोबा बाजार, परभणी - 431401';
+    const displayAddress =
+      shop.address && !/apna\s+corner.*parbhani/i.test(shop.address)
+        ? shop.address.trim()
+        : marathiAddress;
     const websiteUrl = getWebsiteUrl();
     const lines = [
-      `✨ *${shopTitle}* ✨`,
+      `✨ *${marathiBrand}* ✨`,
       ``,
-      `Namaste ${customerName || 'Valued Customer'},`,
-      `Thank you for choosing ${shopTitle}. We truly value your trust and hope you love your jewellery!`,
+      `नमस्कार *${customerName || 'ग्राहक'}*,`,
+      `*${marathiBrand}* वर विश्वास दाखवून खरेदी केल्याबद्दल मनःपूर्वक धन्यवाद! 🙏`,
+      `आपल्या शुभप्रसंगी हे दागिने आनंद व समृद्धी घेऊन येवोत, हीच सदिच्छा.`,
       ``,
-      `Your digital Pavti PDF (No: ${reportNo}) is attached with this message for your records.`,
+      `📄 आपली डिजिटल पावती PDF (क्र.: *${reportNo}*) या संदेशासोबत जोडली आहे.`,
       ``,
-      `Explore our latest designs & live Gold & Silver rates:`,
+      `✨ आमचे नवनवीन दागिने आणि आजचे थेट सोने-चांदीचे दर पहा:`,
       websiteUrl,
       ``,
-      `Warm regards,`,
-      `*${shopTitle}*`,
+      `आपले स्नेही,`,
+      `*${marathiBrand}*`,
+      `📍 ${displayAddress}`,
     ];
     if (shop.phone) {
       lines.push(`📞 ${shop.phone}`);
