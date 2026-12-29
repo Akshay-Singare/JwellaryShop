@@ -1,29 +1,25 @@
+import { authStorage } from './utils/authStorage';
+
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
-const TOKEN_KEY = 'mj_admin_token';
 
-function getStoredToken() {
-  try {
-    return window.localStorage.getItem(TOKEN_KEY) || '';
-  } catch {
-    return '';
-  }
-}
-
-function setStoredToken(token) {
-  try {
-    if (token) {
-      window.localStorage.setItem(TOKEN_KEY, token);
-    } else {
-      window.localStorage.removeItem(TOKEN_KEY);
-    }
-  } catch {
-    // Ignore storage restriction errors; cookie auth still applies
-  }
-}
-
-function getAuthHeaders(extra = {}) {
-  const token = getStoredToken();
+function buildAuthHeaders(token, extra = {}) {
   return token ? { ...extra, Authorization: `Bearer ${token}` } : { ...extra };
+}
+
+/**
+ * Ignore 401 responses from stale requests started before the latest login.
+ */
+function handleUnauthorized(path, requestToken, message) {
+  if (path.startsWith('/api/public/')) return;
+  const currentToken = authStorage.getToken();
+  const isSameSession = requestToken === currentToken;
+  if (!isSameSession) return;
+
+  console.warn(`[auth] 401 on ${path}: ${message || 'Unauthorized'}`);
+  authStorage.clearToken();
+  if (!path.startsWith('/api/auth/')) {
+    unauthorizedHandler?.();
+  }
 }
 
 function createNetworkError() {
@@ -61,10 +57,11 @@ function buildUrl(path, params) {
 
 async function request(path, options = {}, params = null) {
   const url = buildUrl(path, params);
+  const requestToken = authStorage.getToken();
   const config = {
     credentials: 'include',
     ...options,
-    headers: getAuthHeaders({
+    headers: buildAuthHeaders(requestToken, {
       'Content-Type': 'application/json',
       ...(options.headers || {}),
     }),
@@ -85,11 +82,8 @@ async function request(path, options = {}, params = null) {
   const data = contentType.includes('application/json') ? await response.json() : null;
 
   if (!response.ok) {
-    if (response.status === 401 && !path.startsWith('/api/public/')) {
-      setStoredToken('');
-      if (!path.startsWith('/api/auth/')) {
-        unauthorizedHandler?.();
-      }
+    if (response.status === 401) {
+      handleUnauthorized(path, requestToken, data?.message);
     }
     const isProxyDown =
       !data && (response.status === 502 || response.status === 503 || response.status === 504);
@@ -111,7 +105,7 @@ async function request(path, options = {}, params = null) {
 
 export const api = {
   hasStoredToken() {
-    return Boolean(getStoredToken());
+    return authStorage.hasToken();
   },
 
   getPublicShop() {
@@ -132,7 +126,7 @@ export const api = {
 
   async login(payload) {
     const data = await request('/api/auth/login', { method: 'POST', body: payload });
-    if (data?.token) setStoredToken(data.token);
+    if (data?.token) authStorage.setToken(data.token);
     return data;
   },
 
@@ -140,7 +134,7 @@ export const api = {
     try {
       return await request('/api/auth/logout', { method: 'POST' });
     } finally {
-      setStoredToken('');
+      authStorage.clearToken();
     }
   },
 
@@ -150,7 +144,7 @@ export const api = {
 
   async updateProfile(payload) {
     const data = await request('/api/auth/profile', { method: 'PUT', body: payload });
-    if (data?.token) setStoredToken(data.token);
+    if (data?.token) authStorage.setToken(data.token);
     return data;
   },
 
@@ -195,13 +189,15 @@ export const api = {
     formData.append('file', pdfBlob, fileName);
     if (reportNo) formData.append('reportNo', reportNo);
 
-    const url = buildUrl(`/api/customers/${customerId}/report`);
+    const path = `/api/customers/${customerId}/report`;
+    const url = buildUrl(path);
+    const requestToken = authStorage.getToken();
     let response;
     try {
       response = await fetch(url, {
         method: 'POST',
         credentials: 'include',
-        headers: getAuthHeaders(),
+        headers: buildAuthHeaders(requestToken),
         body: formData,
       });
     } catch {
@@ -212,8 +208,7 @@ export const api = {
     const data = contentType.includes('application/json') ? await response.json() : null;
     if (!response.ok) {
       if (response.status === 401) {
-        setStoredToken('');
-        unauthorizedHandler?.();
+        handleUnauthorized(path, requestToken, data?.message);
       }
       const err = new Error(data?.message || `Failed to save report PDF (${response.status})`);
       err.status = response.status;
@@ -240,13 +235,15 @@ export const api = {
     if (phone) formData.append('phone', phone);
     if (caption) formData.append('caption', caption);
 
-    const url = buildUrl(`/api/customers/${customerId}/report/send-whatsapp`);
+    const path = `/api/customers/${customerId}/report/send-whatsapp`;
+    const url = buildUrl(path);
+    const requestToken = authStorage.getToken();
     let response;
     try {
       response = await fetch(url, {
         method: 'POST',
         credentials: 'include',
-        headers: getAuthHeaders(),
+        headers: buildAuthHeaders(requestToken),
         body: formData,
       });
     } catch {
@@ -257,8 +254,7 @@ export const api = {
     const data = contentType.includes('application/json') ? await response.json() : null;
     if (!response.ok) {
       if (response.status === 401) {
-        setStoredToken('');
-        unauthorizedHandler?.();
+        handleUnauthorized(path, requestToken, data?.message);
       }
       const err = new Error(data?.message || `Failed to send Pavti on WhatsApp (${response.status})`);
       err.status = response.status;
@@ -278,13 +274,15 @@ export const api = {
     if (description.trim()) formData.append('description', description.trim());
     if (category.trim()) formData.append('category', category.trim());
 
-    const url = buildUrl('/api/photos');
+    const path = '/api/photos';
+    const url = buildUrl(path);
+    const requestToken = authStorage.getToken();
     let response;
     try {
       response = await fetch(url, {
         method: 'POST',
         credentials: 'include',
-        headers: getAuthHeaders(),
+        headers: buildAuthHeaders(requestToken),
         body: formData,
       });
     } catch {
@@ -295,8 +293,7 @@ export const api = {
     const data = contentType.includes('application/json') ? await response.json() : null;
     if (!response.ok) {
       if (response.status === 401) {
-        setStoredToken('');
-        unauthorizedHandler?.();
+        handleUnauthorized(path, requestToken, data?.message);
       }
       const err = new Error(data?.message || `Failed to upload photo (${response.status})`);
       err.status = response.status;
@@ -316,13 +313,15 @@ export const api = {
     if (description !== undefined) formData.append('description', description);
     if (category !== undefined) formData.append('category', category);
 
-    const url = buildUrl(`/api/photos/${id}`);
+    const path = `/api/photos/${id}`;
+    const url = buildUrl(path);
+    const requestToken = authStorage.getToken();
     let response;
     try {
       response = await fetch(url, {
         method: 'PUT',
         credentials: 'include',
-        headers: getAuthHeaders(),
+        headers: buildAuthHeaders(requestToken),
         body: formData,
       });
     } catch {
@@ -333,8 +332,7 @@ export const api = {
     const data = contentType.includes('application/json') ? await response.json() : null;
     if (!response.ok) {
       if (response.status === 401) {
-        setStoredToken('');
-        unauthorizedHandler?.();
+        handleUnauthorized(path, requestToken, data?.message);
       }
       const err = new Error(data?.message || `Failed to update photo (${response.status})`);
       err.status = response.status;

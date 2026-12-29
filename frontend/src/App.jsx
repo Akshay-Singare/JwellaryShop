@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, setUnauthorizedHandler } from './api';
 import CustomersView from './components/CustomersView';
 import DashboardView from './components/DashboardView';
@@ -65,6 +65,7 @@ function isAdminPath() {
 }
 
 export default function App() {
+  const sessionEpochRef = useRef(0);
   const [route, setRoute] = useState(() => (isAdminPath() ? 'admin' : 'home'));
   const [authChecking, setAuthChecking] = useState(true);
   const [authNetworkError, setAuthNetworkError] = useState('');
@@ -110,16 +111,19 @@ export default function App() {
   }, []);
 
   const verifySession = useCallback(() => {
+    const epoch = ++sessionEpochRef.current;
     setAuthChecking(true);
     setAuthNetworkError('');
     return api
       .me()
       .then((user) => {
+        if (epoch !== sessionEpochRef.current) return;
         setCurrentUser(user);
         setBackendOnline(true);
         setAuthNetworkError('');
       })
       .catch((err) => {
+        if (epoch !== sessionEpochRef.current) return;
         if (err.isNetworkError && api.hasStoredToken()) {
           // Keep stored token intact if backend (e.g. Render) is waking up
           setBackendOnline(false);
@@ -130,7 +134,7 @@ export default function App() {
         }
       })
       .finally(() => {
-        setAuthChecking(false);
+        if (epoch === sessionEpochRef.current) setAuthChecking(false);
       });
   }, []);
 
@@ -141,6 +145,10 @@ export default function App() {
 
   const handleAuthenticated = useCallback(
     (auth) => {
+      // Cancel any older in-flight verifySession() response so it can never log us back out
+      sessionEpochRef.current += 1;
+      setAuthChecking(false);
+      setAuthNetworkError('');
       setCurrentUser({
         username: auth.username,
         fullName: auth.fullName,
@@ -155,12 +163,14 @@ export default function App() {
   );
 
   const handleLogout = useCallback(async () => {
+    sessionEpochRef.current += 1;
     try {
       await api.logout();
     } catch {
       // Clear local session regardless
     }
     setCurrentUser(null);
+    setAuthNetworkError('');
     setAddedCustomers([]);
     setEditingCustomer(null);
     setActiveTab('dashboard');
