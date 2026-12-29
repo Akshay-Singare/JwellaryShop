@@ -1,0 +1,35 @@
+.hero-3d-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero-3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-3d-canvas.is-ready {
+  opacity: 1;
+}
+
+/* Lighter center vignette preserves crisp Marathi readability while letting real gold & silver pop */
+.hero-3d-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 32% 48%, rgba(16, 12, 8, 0.48) 0%, rgba(16, 12, 8, 0.14) 48%, rgba(12, 9, 6, 0.34) 100%),
+    linear-gradient(180deg, rgba(16, 12, 8, 0.25) 0%, transparent 16%, transparent 84%, rgba(12, 9, 6, 0.42) 100%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-3d-layer {
+    display: none;
+  }
+}

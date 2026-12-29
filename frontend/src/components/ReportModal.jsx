@@ -30,7 +30,7 @@ const DEFAULT_SHOP = {
   name: 'MJ JEWELLERS',
   tagline: 'Fine Gold · Silver',
   address: 'Apna Corner, Near Hanuman Mandir, Khandoba Bazar, Parbhani - 431401',
-  phone: '7888255432',
+  phone: '7888255432, 8830473483',
   email: '',
   gstin: '',
 };

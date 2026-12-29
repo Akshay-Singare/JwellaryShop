@@ -1,23 +1,50 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { api } from '../api';
 import { formatCurrency, formatDateTime } from '../utils/format';
 import { fromPaise, toPaise } from '../utils/pricing';
+import ArtisanFooterShowcase from '../features/artisan/ArtisanFooterShowcase';
 import WhatsAppIcon from './WhatsAppIcon';
+
+const Hero3DScene = lazy(() => import('../features/hero3d/Hero3DScene'));
 
 const CATEGORIES = ['All', 'Gold', 'Silver', 'Diamond', 'Other'];
 const CURRENT_YEAR = new Date().getFullYear();
 
 const FALLBACK_SHOP = {
   shopName: 'MJ JEWELLERS',
-  tagline: 'Fine Gold · Silver',
-  address: 'Apna Corner, Near Hanuman Mandir, Khandoba Bazar, Parbhani - 431401',
-  phone: '7888255432',
+  tagline: 'शुद्ध सोने · चांदी',
+  address: 'अपना कॉर्नर, हनुमान मंदिराजवळ, खंडोबा बाजार, परभणी - 431401',
+  phone: '7888255432, 8830473483',
   email: '',
   gstin: '',
 };
 
+const MARATHI_ADDRESS = 'अपना कॉर्नर, हनुमान मंदिराजवळ, खंडोबा बाजार, परभणी - 431401';
+const MARATHI_TAGLINE = 'शुद्ध सोने · चांदी';
+
+function formatMarathiAddress(raw) {
+  const addr = String(raw || '').trim();
+  if (!addr) return MARATHI_ADDRESS;
+  if (/apna\s+corner.*parbhani/i.test(addr)) return MARATHI_ADDRESS;
+  return addr;
+}
+
+function formatMarathiTagline(raw) {
+  const tag = String(raw || '').trim();
+  if (!tag || /^fine\s+gold/i.test(tag)) return MARATHI_TAGLINE;
+  return tag;
+}
+
+function parsePhoneNumbers(raw) {
+  return String(raw || '')
+    .split(/[,;/]+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+}
+
 function normalizeWhatsAppPhone(raw) {
-  const digits = String(raw || '').replace(/\D/g, '');
+  const first = parsePhoneNumbers(raw)[0] || '';
+  const digits = first.replace(/\D/g, '');
   if (digits.length === 10) return `91${digits}`;
   if (digits.length >= 11 && digits.length <= 15) return digits;
   return '';
@@ -81,14 +108,9 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
   const silverPerKg =
     silverRatePaise !== null && silverRatePaise > 0n ? fromPaise(silverRatePaise * 1000n) : null;
 
-  const waPhone = normalizeWhatsAppPhone(shop.phone);
-  const shopInitials = (shop.shopName || 'MJ')
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase();
+  const phoneNumbers = parsePhoneNumbers(shop.phone);
+  const primaryPhone = phoneNumbers[0] || '';
+  const waPhone = normalizeWhatsAppPhone(primaryPhone);
 
   function buildEnquiryUrl(photo) {
     const text = photo
@@ -144,10 +166,10 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
       {/* Luxury Sticky Navbar (Login only — no Register) */}
       <header className="home-nav">
         <div className="home-nav-inner">
-          <a href="#top" className="home-brand">
-            <div className="mj-emblem">{shopInitials || 'MJ'}</div>
-            <div>
-              <div className="home-brand-name">{shop.shopName || 'MJ JEWELLERS'}</div>
+          <a href="#top" className="home-brand" aria-label="श्री महाविष्णु ज्वेलर्स">
+            <div className="mj-emblem">MJ</div>
+            <div className="home-brand-text">
+              <div className="home-brand-name marathi-brand-name">श्री महाविष्णु ज्वेलर्स</div>
               <div className="home-brand-sub">
                 {shop.tagline || 'Fine Gold · Silver'}
               </div>
@@ -162,27 +184,92 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
             </button>
           </nav>
         </div>
+        <div className="nav-shimmer-line" aria-hidden="true" />
       </header>
 
-      {/* Editorial Hero with Featured Live Rates Panel */}
+      {/* Editorial Hero with Luxury Gold & Silver Ambience */}
       <section className="home-hero" id="top">
+        <div className="hero-ambient" aria-hidden="true">
+          <div className="hero-orb hero-orb-gold" />
+          <div className="hero-orb hero-orb-silver" />
+
+          {/* Slowly rotating royal gold filigree mandala behind rates card */}
+          <svg
+            className="hero-mandala"
+            viewBox="0 0 400 400"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle cx="200" cy="200" r="186" stroke="url(#mandalaGold)" strokeWidth="0.9" strokeDasharray="4 6" />
+            <circle cx="200" cy="200" r="158" stroke="url(#mandalaSilver)" strokeWidth="0.7" opacity="0.7" />
+            <circle cx="200" cy="200" r="126" stroke="url(#mandalaGold)" strokeWidth="1" opacity="0.6" />
+            <polygon
+              points="200,26 232,126 336,126 252,188 284,288 200,226 116,288 148,188 64,126 168,126"
+              stroke="url(#mandalaGold)"
+              strokeWidth="0.6"
+              opacity="0.35"
+            />
+            <polygon
+              points="200,374 232,274 336,274 252,212 284,112 200,174 116,112 148,212 64,274 168,274"
+              stroke="url(#mandalaSilver)"
+              strokeWidth="0.6"
+              opacity="0.28"
+            />
+            <circle cx="200" cy="14" r="3" fill="#f7dfa0" />
+            <circle cx="386" cy="200" r="2.5" fill="#e2e8f0" />
+            <circle cx="200" cy="386" r="3" fill="#f7dfa0" />
+            <circle cx="14" cy="200" r="2.5" fill="#e2e8f0" />
+            <defs>
+              <linearGradient id="mandalaGold" x1="0" y1="0" x2="400" y2="400" gradientUnits="userSpaceOnUse">
+                <stop stopColor="#fff3c4" stopOpacity="0.9" />
+                <stop offset="0.5" stopColor="#c9973b" stopOpacity="0.35" />
+                <stop offset="1" stopColor="#f3d27d" stopOpacity="0.85" />
+              </linearGradient>
+              <linearGradient id="mandalaSilver" x1="400" y1="0" x2="0" y2="400" gradientUnits="userSpaceOnUse">
+                <stop stopColor="#f8fafc" stopOpacity="0.85" />
+                <stop offset="0.5" stopColor="#94a3b8" stopOpacity="0.2" />
+                <stop offset="1" stopColor="#e2e8f0" stopOpacity="0.7" />
+              </linearGradient>
+            </defs>
+          </svg>
+
+          {/* Subtle rising gold & silver diamond sparkles */}
+          <span className="hero-sparkle sp-gold sp-1" />
+          <span className="hero-sparkle sp-silver sp-2" />
+          <span className="hero-sparkle sp-gold sp-3" />
+          <span className="hero-sparkle sp-silver sp-4" />
+          <span className="hero-sparkle sp-gold sp-5" />
+          <span className="hero-sparkle sp-silver sp-6" />
+          <span className="hero-sparkle sp-gold sp-7" />
+          <span className="hero-sparkle sp-silver sp-8" />
+
+          {/* True 3D PBR flipping gold/silver coins & falling 999.9 bullion biscuits */}
+          <Suspense fallback={null}>
+            <Hero3DScene />
+          </Suspense>
+        </div>
+
         <div className="home-container home-hero-grid">
           <div className="home-hero-copy">
-            <span className="home-eyebrow">Parbhani · Maharashtra</span>
-            <h1>Elegance Forged in Pure Gold &amp; Silver</h1>
-            <p className="home-hero-sub">
-              Discover handcrafted jewellery designs and check transparent live market rates before
-              visiting our showroom.
+            <span className="home-eyebrow marathi-eyebrow">परभणी · महाराष्ट्र</span>
+            <h1 className="marathi-hero-title">शुद्धतेचा विश्वास, परंपरेची झळाळी</h1>
+            <p className="home-hero-sub marathi-hero-sub">
+              सोने व चांदीचे देखणे, पारंपरिक आणि आधुनिक दागिने — शोरूमला भेट देण्यापूर्वी
+              आजचे थेट बाजारभाव येथे पहा.
             </p>
             <div className="home-hero-actions">
               <a href="#collection" className="btn btn-gold">
                 Explore Collection
               </a>
-              {shop.phone && (
-                <a href={`tel:${shop.phone}`} className="btn home-btn-ghost">
-                  Call {shop.phone}
+              {phoneNumbers.map((num) => (
+                <a
+                  key={num}
+                  href={`tel:${num.replace(/\s+/g, '')}`}
+                  className="btn home-btn-ghost"
+                >
+                  Call {num}
                 </a>
-              )}
+              ))}
               <a
                 href={buildEnquiryUrl(null)}
                 target="_blank"
@@ -357,39 +444,70 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
 
       {/* Showroom Contact Footer */}
       <footer className="home-footer" id="visit">
-        <div className="home-container home-footer-inner">
-          <div>
-            <h3>{shop.shopName || 'MJ JEWELLERS'}</h3>
-            <p>{shop.tagline || 'Fine Gold · Silver'}</p>
-            {shop.address && <p className="home-footer-detail">{shop.address}</p>}
-          </div>
-          <div className="home-footer-right">
-            {shop.phone && (
-              <p>
-                <strong>Phone:</strong> <a href={`tel:${shop.phone}`}>{shop.phone}</a>
-              </p>
-            )}
-            {shop.email && (
-              <p>
-                <strong>Website / Email:</strong> {shop.email}
-              </p>
-            )}
+        <div className="home-container home-footer-inner home-footer-with-artisan">
+          <ArtisanFooterShowcase />
+
+          <div className="footer-brand-col">
+            <span className="footer-kicker">आमचे शोरूम</span>
+            <h3 className="marathi-brand-name footer-brand-title">
+              श्री महाविष्णु ज्वेलर्स
+            </h3>
+            <p className="footer-tagline">{formatMarathiTagline(shop.tagline)}</p>
+            <div className="footer-address-card">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              <span>{formatMarathiAddress(shop.address)}</span>
+            </div>
             {shop.gstin && (
-              <p>
+              <p className="footer-meta-line">
                 <strong>GSTIN:</strong> {shop.gstin}
               </p>
             )}
+            {shop.email && (
+              <p className="footer-meta-line">
+                <strong>वेबसाइट / ईमेल:</strong> {shop.email}
+              </p>
+            )}
+          </div>
+
+          <div className="footer-contact-col">
+            <span className="footer-kicker">थेट संपर्क</span>
+            <div className="footer-phone-list">
+              {phoneNumbers.map((num) => (
+                <a
+                  key={num}
+                  href={`tel:${num.replace(/\s+/g, '')}`}
+                  className="footer-phone-pill"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+                  </svg>
+                  <span>{num}</span>
+                </a>
+              ))}
+            </div>
+            <a
+              href={buildEnquiryUrl(null)}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-whatsapp btn-sm btn-with-icon footer-wa-btn"
+            >
+              <WhatsAppIcon size={15} />
+              <span>व्हॉट्सॲपवर चौकशी करा</span>
+            </a>
           </div>
         </div>
-        <div className="home-footer-bottom">
-          © {CURRENT_YEAR} {shop.shopName || 'MJ JEWELLERS'}. All rights reserved.
+        <div className="home-footer-bottom footer-copyright-marathi">
+          © {CURRENT_YEAR} श्री महाविष्णु ज्वेलर्स, परभणी. सर्व हक्क राखीव.
         </div>
       </footer>
 
       {/* Mobile Sticky Quick-Action Bar */}
       <nav className="home-mobile-dock" aria-label="Quick showroom actions">
-        {shop.phone && (
-          <a href={`tel:${shop.phone}`} className="dock-btn dock-call">
+        {primaryPhone && (
+          <a href={`tel:${primaryPhone.replace(/\s+/g, '')}`} className="dock-btn dock-call">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
             </svg>

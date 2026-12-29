@@ -25,7 +25,7 @@ public class ShopSettingsDTO {
     @Size(max = 500, message = "Address must not exceed 500 characters.")
     private String address;
 
-    @Size(max = 30, message = "Phone number must not exceed 30 characters.")
+    @Size(max = 60, message = "Phone number must not exceed 60 characters.")
     private String phone;
 
     @Size(max = 150, message = "Email must not exceed 150 characters.")

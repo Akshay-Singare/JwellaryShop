@@ -16,7 +16,7 @@ export default function ProfileView({ currentUser, onProfileUpdated, onConnectio
   const [shop, setShop] = useState({
     shopName: 'MJ JEWELLERS',
     tagline: 'Fine Gold · Silver',
-    phone: '7888255432',
+    phone: '7888255432, 8830473483',
     address: 'Apna Corner, Near Hanuman Mandir, Khandoba Bazar, Parbhani - 431401',
     email: '',
     gstin: '',
@@ -299,11 +299,11 @@ export default function ProfileView({ currentUser, onProfileUpdated, onConnectio
             </div>
 
             <div className="field">
-              <label htmlFor="set-shop-phone">Shop Phone No.</label>
+              <label htmlFor="set-shop-phone">Shop Phone No.(s)</label>
               <input
                 id="set-shop-phone"
                 className="input"
-                placeholder="e.g. 7888255432"
+                placeholder="e.g. 7888255432, 8830473483"
                 value={shop.phone}
                 onChange={(e) => setShop({ ...shop, phone: e.target.value })}
               />
