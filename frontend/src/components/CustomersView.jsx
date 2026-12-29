@@ -14,7 +14,6 @@ const ITEM_CATEGORIES = ['Gold', 'Silver', 'Diamond', 'Other'];
 const GOLD_PURITIES = [
   { id: '24K', label: '24K Gold' },
   { id: '22K', label: '22K Gold' },
-  { id: '18K', label: '18K Gold' },
   { id: 'OTHER', label: 'Other' },
 ];
 const DEFAULT_REPORT_NOTE = '';
@@ -72,7 +71,6 @@ export default function CustomersView({
   const [rates, setRates] = useState({
     gold24k: '',
     gold22k: '',
-    gold18k: '',
     silverPerGram: '',
   });
 
@@ -82,7 +80,6 @@ export default function CustomersView({
       const nextRates = {
         gold24k: res.gold24kPerGram ?? '',
         gold22k: res.gold22kPerGram ?? '',
-        gold18k: res.gold18kPerGram ?? '',
         silverPerGram: res.silverPerGram ?? '',
       };
       setRates(nextRates);
@@ -408,10 +405,6 @@ export default function CustomersView({
               <div className="form-rate-chip mj-rate-gold">
                 <span>Gold 22K</span>
                 <strong>{rates.gold22k !== '' ? `${formatCurrency(rates.gold22k)}/g` : '—'}</strong>
-              </div>
-              <div className="form-rate-chip mj-rate-gold">
-                <span>Gold 18K</span>
-                <strong>{rates.gold18k !== '' ? `${formatCurrency(rates.gold18k)}/g` : '—'}</strong>
               </div>
               <div className="form-rate-chip mj-rate-silver">
                 <span>Silver</span>

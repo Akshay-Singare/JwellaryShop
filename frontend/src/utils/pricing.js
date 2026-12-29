@@ -66,7 +66,6 @@ export function getRatePerGram(category, purity, rates, customKarat = '') {
   if (!rates) return '';
   if (category === 'Gold') {
     if (purity === '24K') return rates.gold24k ?? '';
-    if (purity === '18K') return rates.gold18k ?? '';
     if (purity === 'OTHER') {
       return calcCustomGoldRateExact(rates.gold24k, customKarat) ?? '';
     }

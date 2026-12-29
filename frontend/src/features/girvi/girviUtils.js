@@ -6,7 +6,7 @@ export const METAL_OPTIONS = [
 ];
 
 export const PURITY_OPTIONS = {
-  GOLD: ['24K', '22K (916)', '18K (750)', '14K', 'Other'],
+  GOLD: ['24K', '22K (916)', '14K', 'Other'],
   SILVER: ['999 Fine', '925 Sterling', '800', '700', 'Other'],
 };
 

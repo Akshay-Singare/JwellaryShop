@@ -142,11 +142,6 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
                 </span>
                 <span className="ticker-sep" />
                 <span className="ticker-item">
-                  <em>Gold 18K</em>
-                  <strong>{formatCurrency(rates.gold18kPerGram)}/g</strong>
-                </span>
-                <span className="ticker-sep" />
-                <span className="ticker-item">
                   <em>Silver</em>
                   <strong>{formatCurrency(rates.silverPerGram)}/g</strong>
                 </span>
@@ -312,15 +307,6 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
                       {formatCurrency(rates.gold22kPerGram)}
                     </span>
                   </div>
-                  <div className="hero-rate-row hero-rate-gold">
-                    <div>
-                      <strong>Gold 18K</strong>
-                      <small>750 Purity · per gram</small>
-                    </div>
-                    <span className="hero-rate-val gold-accent">
-                      {formatCurrency(rates.gold18kPerGram)}
-                    </span>
-                  </div>
                   <div className="hero-rate-row hero-rate-silver">
                     <div>
                       <strong>Silver</strong>
@@ -443,36 +429,63 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
 
       {/* Showroom Contact Footer */}
       <footer className="home-footer" id="visit">
+        <div className="nav-shimmer-line" aria-hidden="true" />
         <div className="home-container home-footer-inner home-footer-with-artisan">
-          <ArtisanFooterShowcase />
+          <div className="footer-artisan-col">
+            <ArtisanFooterShowcase />
+          </div>
 
           <div className="footer-brand-col">
-            <span className="footer-kicker">आमचे शोरूम</span>
-            <h3 className="marathi-brand-name footer-brand-title">
-              श्री महाविष्णु ज्वेलर्स
-            </h3>
-            <p className="footer-tagline">{formatMarathiTagline(shop.tagline)}</p>
-            <div className="footer-address-card">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                <circle cx="12" cy="10" r="3" />
-              </svg>
-              <span>{formatMarathiAddress(shop.address)}</span>
+            <div className="footer-brand-lockup">
+              <BrandLogo className="footer-brand-logo" />
+              <div>
+                <span className="footer-kicker">आमचे शोरूम</span>
+                <h3 className="marathi-brand-name footer-brand-title">
+                  श्री महाविष्णु ज्वेलर्स
+                </h3>
+                <p className="footer-tagline">{formatMarathiTagline(shop.tagline)}</p>
+              </div>
             </div>
-            {shop.gstin && (
-              <p className="footer-meta-line">
-                <strong>GSTIN:</strong> {shop.gstin}
-              </p>
+
+            <div className="footer-address-line">
+              <span className="footer-pin-badge" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+              </span>
+              <span>{formatMarathiAddress(shop.address).replace('परभणी - 431401', 'परभणी\u00A0-\u00A0431401')}</span>
+            </div>
+
+            {(shop.gstin || shop.email) && (
+              <div className="footer-meta-group">
+                {shop.gstin && (
+                  <span className="footer-meta-line">
+                    <strong>GSTIN:</strong> {shop.gstin}
+                  </span>
+                )}
+                {shop.email && (
+                  <span className="footer-meta-line">
+                    <strong>संपर्क:</strong> {shop.email}
+                  </span>
+                )}
+              </div>
             )}
-            {shop.email && (
-              <p className="footer-meta-line">
-                <strong>वेबसाइट / ईमेल:</strong> {shop.email}
-              </p>
-            )}
+
+            <div className="footer-quick-links">
+              <a href="#top">मुख्यपृष्ठ</a>
+              <span aria-hidden="true">•</span>
+              <a href="#collection">कलेक्शन</a>
+              <span aria-hidden="true">•</span>
+              <a href="#top">आजचे दर</a>
+            </div>
           </div>
 
           <div className="footer-contact-col">
-            <span className="footer-kicker">थेट संपर्क</span>
+            <div className="footer-contact-head">
+              <span className="footer-kicker">थेट संपर्क</span>
+              <p className="footer-contact-sub">चौकशी व ऑर्डरसाठी कॉल किंवा मेसेज करा</p>
+            </div>
             <div className="footer-phone-list">
               {phoneNumbers.map((num) => (
                 <a
@@ -480,9 +493,11 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
                   href={`tel:${num.replace(/\s+/g, '')}`}
                   className="footer-phone-pill"
                 >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
-                  </svg>
+                  <span className="footer-phone-icon" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+                    </svg>
+                  </span>
                   <span>{num}</span>
                 </a>
               ))}
@@ -498,8 +513,12 @@ export default function HomeView({ isAdminLoggedIn, onOpenLogin }) {
             </a>
           </div>
         </div>
-        <div className="home-footer-bottom footer-copyright-marathi">
-          © {CURRENT_YEAR} श्री महाविष्णु ज्वेलर्स, परभणी. सर्व हक्क राखीव.
+
+        <div className="home-footer-bottom">
+          <div className="home-container home-footer-bottom-inner footer-copyright-marathi">
+            <span>© {CURRENT_YEAR} श्री महाविष्णु ज्वेलर्स, परभणी. सर्व हक्क राखीव.</span>
+            <span className="footer-bottom-trust">शुद्धता • विश्वास • पारंपारिक कारागिरी</span>
+          </div>
         </div>
       </footer>
 

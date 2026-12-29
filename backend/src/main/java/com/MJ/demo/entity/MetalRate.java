@@ -36,9 +36,6 @@ public class MetalRate {
     @Column(name = "gold_22k_per_gram", precision = 12, scale = 2)
     private BigDecimal gold22kPerGram;
 
-    @Column(name = "gold_18k_per_gram", precision = 12, scale = 2)
-    private BigDecimal gold18kPerGram;
-
     @Column(name = "silver_per_gram", precision = 12, scale = 2)
     private BigDecimal silverPerGram;
 

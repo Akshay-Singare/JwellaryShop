@@ -22,7 +22,6 @@ const ITEM_CATEGORIES = ['Gold', 'Silver', 'Diamond', 'Other'];
 const GOLD_PURITIES = [
   { id: '24K', label: '24K Gold' },
   { id: '22K', label: '22K Gold' },
-  { id: '18K', label: '18K Gold' },
   { id: 'OTHER', label: 'Other' },
 ];
 const DEFAULT_REPORT_NOTE = '';
@@ -132,7 +131,6 @@ export default function ReportModal({ customer, onClose, onReportSaved, notify }
   const [rates, setRates] = useState({
     gold24k: '',
     gold22k: '',
-    gold18k: '',
     silverPerGram: '',
   });
 
@@ -193,7 +191,6 @@ export default function ReportModal({ customer, onClose, onReportSaved, notify }
       setRates({
         gold24k: res.gold24kPerGram ?? '',
         gold22k: res.gold22kPerGram ?? '',
-        gold18k: res.gold18kPerGram ?? '',
         silverPerGram: res.silverPerGram ?? '',
       });
     }
@@ -809,17 +806,6 @@ export default function ReportModal({ customer, onClose, onReportSaved, notify }
                   />
                 </div>
                 <div className="field">
-                  <label htmlFor="rate-gold18">Gold 18K (₹/g)</label>
-                  <input
-                    id="rate-gold18"
-                    type="number"
-                    step="0.01"
-                    className="input"
-                    value={rates.gold18k}
-                    onChange={(e) => updateRate('gold18k', e.target.value)}
-                  />
-                </div>
-                <div className="field">
                   <label htmlFor="rate-silver">Silver (₹/g)</label>
                   <input
                     id="rate-silver"
@@ -1094,10 +1080,6 @@ export default function ReportModal({ customer, onClose, onReportSaved, notify }
                   <div className="mj-rate-box mj-rate-gold">
                     <span>Gold 22K</span>
                     <strong>{rates.gold22k !== '' ? `${formatCurrency(rates.gold22k)}/g` : '—'}</strong>
-                  </div>
-                  <div className="mj-rate-box mj-rate-gold">
-                    <span>Gold 18K</span>
-                    <strong>{rates.gold18k !== '' ? `${formatCurrency(rates.gold18k)}/g` : '—'}</strong>
                   </div>
                   <div className="mj-rate-box mj-rate-silver">
                     <span>Silver</span>

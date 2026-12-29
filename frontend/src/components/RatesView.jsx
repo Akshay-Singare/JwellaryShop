@@ -14,7 +14,6 @@ export default function RatesView({ onConnectionChange, notify, refreshKey }) {
   const [form, setForm] = useState({
     gold24kPerGram: '',
     gold22kPerGram: '',
-    gold18kPerGram: '',
     silverPerGram: '',
   });
   const [updatedAt, setUpdatedAt] = useState(null);
@@ -34,7 +33,6 @@ export default function RatesView({ onConnectionChange, notify, refreshKey }) {
       setForm({
         gold24kPerGram: res?.gold24kPerGram ?? '',
         gold22kPerGram: res?.gold22kPerGram ?? '',
-        gold18kPerGram: res?.gold18kPerGram ?? '',
         silverPerGram: res?.silverPerGram ?? '',
       });
       onConnectionChange?.(true);
@@ -61,17 +59,15 @@ export default function RatesView({ onConnectionChange, notify, refreshKey }) {
 
   function handleAutoFillGold() {
     const k22 = calcKaratFrom24k(form.gold24kPerGram, 22);
-    const k18 = calcKaratFrom24k(form.gold24kPerGram, 18);
-    if (k22 === null || k18 === null) {
-      notify('Enter Gold 24K (₹/g) first to auto-calculate 22K & 18K.', 'error');
+    if (k22 === null) {
+      notify('Enter Gold 24K (₹/g) first to auto-calculate 22K.', 'error');
       return;
     }
     setForm((prev) => ({
       ...prev,
       gold22kPerGram: k22,
-      gold18kPerGram: k18,
     }));
-    notify('Calculated 22K and 18K rates from 24K.', 'success');
+    notify('Calculated 22K rate from 24K.', 'success');
   }
 
   async function handleSubmit(e) {
@@ -80,7 +76,6 @@ export default function RatesView({ onConnectionChange, notify, refreshKey }) {
     const fields = [
       ['gold24kPerGram', 'Gold 24K'],
       ['gold22kPerGram', 'Gold 22K'],
-      ['gold18kPerGram', 'Gold 18K'],
       ['silverPerGram', 'Silver'],
     ];
 
@@ -113,7 +108,6 @@ export default function RatesView({ onConnectionChange, notify, refreshKey }) {
       const payload = {
         gold24kPerGram: form.gold24kPerGram === '' ? null : Number(form.gold24kPerGram),
         gold22kPerGram: form.gold22kPerGram === '' ? null : Number(form.gold22kPerGram),
-        gold18kPerGram: form.gold18kPerGram === '' ? null : Number(form.gold18kPerGram),
         silverPerGram: form.silverPerGram === '' ? null : Number(form.silverPerGram),
       };
       const saved = await api.updateMetalRates(payload);
@@ -122,7 +116,6 @@ export default function RatesView({ onConnectionChange, notify, refreshKey }) {
       setForm({
         gold24kPerGram: saved?.gold24kPerGram ?? '',
         gold22kPerGram: saved?.gold22kPerGram ?? '',
-        gold18kPerGram: saved?.gold18kPerGram ?? '',
         silverPerGram: saved?.silverPerGram ?? '',
       });
       onConnectionChange?.(true);
@@ -164,7 +157,7 @@ export default function RatesView({ onConnectionChange, notify, refreshKey }) {
               className="btn btn-outline btn-sm"
               onClick={handleAutoFillGold}
             >
-              Auto-calc 22K &amp; 18K
+              Auto-calc 22K
             </button>
           )}
         </div>
@@ -223,27 +216,6 @@ export default function RatesView({ onConnectionChange, notify, refreshKey }) {
               </div>
 
               <div className="field">
-                <label htmlFor="admin-rate-18k">Gold 18K (₹ / gram)</label>
-                <input
-                  id="admin-rate-18k"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  inputMode="decimal"
-                  className="input"
-                  placeholder="e.g. 9675"
-                  value={form.gold18kPerGram}
-                  onChange={(e) => handleFieldChange('gold18kPerGram', e.target.value)}
-                />
-                {per10g(form.gold18kPerGram) && (
-                  <span className="calc-hint">Per 10g: {per10g(form.gold18kPerGram)}</span>
-                )}
-                {fieldErrors.gold18kPerGram && (
-                  <span className="field-error">{fieldErrors.gold18kPerGram}</span>
-                )}
-              </div>
-
-              <div className="field">
                 <label htmlFor="admin-rate-silver">Silver (₹ / gram)</label>
                 <input
                   id="admin-rate-silver"
@@ -296,12 +268,6 @@ export default function RatesView({ onConnectionChange, notify, refreshKey }) {
             <span>Gold 22K</span>
             <strong>
               {form.gold22kPerGram !== '' ? `${formatCurrency(form.gold22kPerGram)}/g` : '—'}
-            </strong>
-          </div>
-          <div className="form-rate-chip mj-rate-gold">
-            <span>Gold 18K</span>
-            <strong>
-              {form.gold18kPerGram !== '' ? `${formatCurrency(form.gold18kPerGram)}/g` : '—'}
             </strong>
           </div>
           <div className="form-rate-chip mj-rate-silver">

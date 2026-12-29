@@ -33,12 +33,10 @@ public class MetalRateService {
 
         BigDecimal gold24 = scaleOrNull(request.getGold24kPerGram());
         BigDecimal gold22 = scaleOrNull(request.getGold22kPerGram());
-        BigDecimal gold18 = scaleOrNull(request.getGold18kPerGram());
         BigDecimal silver = scaleOrNull(request.getSilverPerGram());
 
         rate.setGold24kPerGram(gold24);
         rate.setGold22kPerGram(gold22);
-        rate.setGold18kPerGram(gold18);
         rate.setSilverPerGram(silver);
 
         String trimmedNote = request.getNote() == null ? "" : request.getNote().trim();
@@ -54,7 +52,6 @@ public class MetalRateService {
     private MetalRatesDTO toDTO(MetalRate rate) {
         boolean hasAnyRate = rate.getGold24kPerGram() != null
                 || rate.getGold22kPerGram() != null
-                || rate.getGold18kPerGram() != null
                 || rate.getSilverPerGram() != null;
 
         return MetalRatesDTO.builder()
@@ -65,7 +62,6 @@ public class MetalRateService {
                 .updatedAt(rate.getUpdatedAt() != null ? rate.getUpdatedAt().toString() : null)
                 .gold24kPerGram(rate.getGold24kPerGram())
                 .gold22kPerGram(rate.getGold22kPerGram())
-                .gold18kPerGram(rate.getGold18kPerGram())
                 .silverPerGram(rate.getSilverPerGram())
                 .build();
     }

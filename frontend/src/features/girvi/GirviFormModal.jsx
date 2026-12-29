@@ -381,7 +381,7 @@ export default function GirviFormModal({ record, onClose, onSaved, notify }) {
                     className="input"
                     value={form.purity}
                     onChange={(e) => updateField('purity', e.target.value)}
-                    placeholder={form.metalType === 'SILVER' ? 'e.g. 925, 80%, 70 touch' : 'e.g. 22K, 916, 18K, 85%'}
+                    placeholder={form.metalType === 'SILVER' ? 'e.g. 925, 80%, 70 touch' : 'e.g. 22K, 916, 24K, 85%'}
                   />
                 </div>
 
