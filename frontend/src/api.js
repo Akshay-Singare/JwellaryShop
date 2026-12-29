@@ -1,4 +1,30 @@
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+const TOKEN_KEY = 'mj_admin_token';
+
+function getStoredToken() {
+  try {
+    return window.localStorage.getItem(TOKEN_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+function setStoredToken(token) {
+  try {
+    if (token) {
+      window.localStorage.setItem(TOKEN_KEY, token);
+    } else {
+      window.localStorage.removeItem(TOKEN_KEY);
+    }
+  } catch {
+    // Ignore storage restriction errors; cookie auth still applies
+  }
+}
+
+function getAuthHeaders(extra = {}) {
+  const token = getStoredToken();
+  return token ? { ...extra, Authorization: `Bearer ${token}` } : { ...extra };
+}
 
 function createNetworkError() {
   const target = API_BASE_URL || `${window.location.origin} (API proxy)`;
@@ -37,11 +63,11 @@ async function request(path, options = {}, params = null) {
   const url = buildUrl(path, params);
   const config = {
     credentials: 'include',
-    headers: {
+    ...options,
+    headers: getAuthHeaders({
       'Content-Type': 'application/json',
       ...(options.headers || {}),
-    },
-    ...options,
+    }),
   };
 
   if (config.body !== undefined && typeof config.body !== 'string') {
@@ -59,8 +85,11 @@ async function request(path, options = {}, params = null) {
   const data = contentType.includes('application/json') ? await response.json() : null;
 
   if (!response.ok) {
-    if (response.status === 401 && !path.startsWith('/api/auth/') && !path.startsWith('/api/public/')) {
-      unauthorizedHandler?.();
+    if (response.status === 401 && !path.startsWith('/api/public/')) {
+      setStoredToken('');
+      if (!path.startsWith('/api/auth/')) {
+        unauthorizedHandler?.();
+      }
     }
     const isProxyDown =
       !data && (response.status === 502 || response.status === 503 || response.status === 504);
@@ -97,20 +126,28 @@ export const api = {
     return buildUrl(`/api/public/photos/${id}/file`);
   },
 
-  login(payload) {
-    return request('/api/auth/login', { method: 'POST', body: payload });
+  async login(payload) {
+    const data = await request('/api/auth/login', { method: 'POST', body: payload });
+    if (data?.token) setStoredToken(data.token);
+    return data;
   },
 
-  logout() {
-    return request('/api/auth/logout', { method: 'POST' });
+  async logout() {
+    try {
+      return await request('/api/auth/logout', { method: 'POST' });
+    } finally {
+      setStoredToken('');
+    }
   },
 
   me() {
     return request('/api/auth/me');
   },
 
-  updateProfile(payload) {
-    return request('/api/auth/profile', { method: 'PUT', body: payload });
+  async updateProfile(payload) {
+    const data = await request('/api/auth/profile', { method: 'PUT', body: payload });
+    if (data?.token) setStoredToken(data.token);
+    return data;
   },
 
   getSettings() {
@@ -157,7 +194,12 @@ export const api = {
     const url = buildUrl(`/api/customers/${customerId}/report`);
     let response;
     try {
-      response = await fetch(url, { method: 'POST', credentials: 'include', body: formData });
+      response = await fetch(url, {
+        method: 'POST',
+        credentials: 'include',
+        headers: getAuthHeaders(),
+        body: formData,
+      });
     } catch {
       throw createNetworkError();
     }
@@ -166,6 +208,7 @@ export const api = {
     const data = contentType.includes('application/json') ? await response.json() : null;
     if (!response.ok) {
       if (response.status === 401) {
+        setStoredToken('');
         unauthorizedHandler?.();
       }
       const err = new Error(data?.message || `Failed to save report PDF (${response.status})`);
@@ -196,7 +239,12 @@ export const api = {
     const url = buildUrl(`/api/customers/${customerId}/report/send-whatsapp`);
     let response;
     try {
-      response = await fetch(url, { method: 'POST', credentials: 'include', body: formData });
+      response = await fetch(url, {
+        method: 'POST',
+        credentials: 'include',
+        headers: getAuthHeaders(),
+        body: formData,
+      });
     } catch {
       throw createNetworkError();
     }
@@ -205,6 +253,7 @@ export const api = {
     const data = contentType.includes('application/json') ? await response.json() : null;
     if (!response.ok) {
       if (response.status === 401) {
+        setStoredToken('');
         unauthorizedHandler?.();
       }
       const err = new Error(data?.message || `Failed to send Pavti on WhatsApp (${response.status})`);
@@ -228,7 +277,12 @@ export const api = {
     const url = buildUrl('/api/photos');
     let response;
     try {
-      response = await fetch(url, { method: 'POST', credentials: 'include', body: formData });
+      response = await fetch(url, {
+        method: 'POST',
+        credentials: 'include',
+        headers: getAuthHeaders(),
+        body: formData,
+      });
     } catch {
       throw createNetworkError();
     }
@@ -237,6 +291,7 @@ export const api = {
     const data = contentType.includes('application/json') ? await response.json() : null;
     if (!response.ok) {
       if (response.status === 401) {
+        setStoredToken('');
         unauthorizedHandler?.();
       }
       const err = new Error(data?.message || `Failed to upload photo (${response.status})`);
@@ -260,7 +315,12 @@ export const api = {
     const url = buildUrl(`/api/photos/${id}`);
     let response;
     try {
-      response = await fetch(url, { method: 'PUT', credentials: 'include', body: formData });
+      response = await fetch(url, {
+        method: 'PUT',
+        credentials: 'include',
+        headers: getAuthHeaders(),
+        body: formData,
+      });
     } catch {
       throw createNetworkError();
     }
@@ -269,6 +329,7 @@ export const api = {
     const data = contentType.includes('application/json') ? await response.json() : null;
     if (!response.ok) {
       if (response.status === 401) {
+        setStoredToken('');
         unauthorizedHandler?.();
       }
       const err = new Error(data?.message || `Failed to update photo (${response.status})`);
