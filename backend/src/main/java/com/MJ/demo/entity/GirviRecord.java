@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
     name = "girvi_records",
     indexes = {
         @Index(name = "idx_girvi_receipt_no", columnList = "receipt_no", unique = true),
+        @Index(name = "idx_girvi_client_id", columnList = "client_id"),
         @Index(name = "idx_girvi_mobile", columnList = "mobile_number"),
         @Index(name = "idx_girvi_client_name", columnList = "client_name"),
         @Index(name = "idx_girvi_status", columnList = "status"),
@@ -32,7 +33,11 @@ public class GirviRecord {
     @Column(name = "receipt_no", nullable = false, unique = true, length = 40)
     private String receiptNo;
 
-    // Client details
+    /** Optional link to reusable girvi_clients profile (1 client -> many pledges). */
+    @Column(name = "client_id")
+    private Long clientId;
+
+    // Client details snapshot (preserved on each pledge receipt)
     @Column(name = "client_name", nullable = false, length = 120)
     private String clientName;
 
@@ -76,6 +81,17 @@ public class GirviRecord {
 
     @Column(name = "packet_no", length = 40)
     private String packetNo;
+
+    // Pledged ornament / item photo stored under public/items/
+    @Column(name = "item_photo_path", length = 255)
+    private String itemPhotoPath;
+
+    @Column(name = "item_photo_content_type", length = 40)
+    private String itemPhotoContentType;
+
+    @Column(name = "has_item_photo", nullable = false)
+    @Builder.Default
+    private boolean hasItemPhoto = false;
 
     // Loan & interest terms (all entered by admin)
     @Column(name = "principal_amount", nullable = false, precision = 14, scale = 2)

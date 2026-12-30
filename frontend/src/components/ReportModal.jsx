@@ -373,7 +373,7 @@ export default function ReportModal({ customer, onClose, onReportSaved, notify }
   }
 
   function getWebsiteUrl() {
-    const fallbackUrl = 'https://jwellary-shop-2uooffyje-projects-a003.vercel.app';
+    const fallbackUrl = 'https://jwellary-shop-six.vercel.app';
     const envUrl = (import.meta.env.VITE_WEBSITE_URL || '').trim().replace(/\/+$/, '');
     const isLocalUrl = (u) => /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(u);
 

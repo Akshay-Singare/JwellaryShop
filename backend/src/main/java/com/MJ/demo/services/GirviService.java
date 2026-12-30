@@ -5,13 +5,16 @@ import com.MJ.demo.entity.*;
 import com.MJ.demo.exception.BadRequestException;
 import com.MJ.demo.exception.DuplicateResourceException;
 import com.MJ.demo.exception.ResourceNotFoundException;
+import com.MJ.demo.repositorys.GirviClientRepository;
 import com.MJ.demo.repositorys.GirviPaymentRepository;
 import com.MJ.demo.repositorys.GirviRecordRepository;
 import com.MJ.demo.services.girvi.GirviCsvExporter;
 import com.MJ.demo.services.girvi.GirviInterestCalculator;
 import com.MJ.demo.services.girvi.GirviMapper;
 import com.MJ.demo.services.girvi.GirviMonthlyInterestService;
+import com.MJ.demo.services.girvi.GirviPhotoStorageService;
 import com.MJ.demo.services.girvi.GirviValidator;
+import org.springframework.web.multipart.MultipartFile;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -38,22 +41,31 @@ public class GirviService {
 
     private final GirviRecordRepository girviRecordRepository;
     private final GirviPaymentRepository girviPaymentRepository;
+    private final GirviClientRepository girviClientRepository;
     private final GirviMonthlyInterestService monthlyInterestService;
+    private final GirviPhotoStorageService photoStorageService;
 
     @Transactional
     public GirviResponseDTO createRecord(GirviRequestDTO req) {
+        if (req.getClientId() == null) {
+            throw new BadRequestException("Please select an existing Girvi client (or add a new client first).");
+        }
+        GirviClient client = girviClientRepository.findById(req.getClientId())
+                .orElseThrow(() -> new ResourceNotFoundException("Selected Girvi client not found with ID: " + req.getClientId()));
+
         String receiptNo = resolveReceiptNo(req.getReceiptNo(), null);
         GirviValidator.validateRecordRequest(req);
 
         GirviRecord record = GirviRecord.builder()
                 .receiptNo(receiptNo)
-                .clientName(req.getClientName().trim())
-                .mobileNumber(trimToNull(req.getMobileNumber()))
-                .address(trimToNull(req.getAddress()))
-                .idProofType(trimToNull(req.getIdProofType()))
-                .idProofNumber(trimToNull(req.getIdProofNumber()))
-                .guarantorName(trimToNull(req.getGuarantorName()))
-                .guarantorPhone(trimToNull(req.getGuarantorPhone()))
+                .clientId(client.getId())
+                .clientName(client.getFullName())
+                .mobileNumber(client.getMobileNumber())
+                .address(client.getAddress())
+                .idProofType(client.getIdProofType())
+                .idProofNumber(client.getIdProofNumber())
+                .guarantorName(client.getGuarantorName())
+                .guarantorPhone(client.getGuarantorPhone())
                 .metalType(req.getMetalType())
                 .itemName(req.getItemName().trim())
                 .purity(trimToNull(req.getPurity()))
@@ -72,7 +84,7 @@ public class GirviService {
                 .build();
 
         GirviRecord saved = girviRecordRepository.save(record);
-        return GirviMapper.toResponse(saved, List.of(), LocalDate.now());
+        return GirviMapper.toResponse(saved, List.of(), LocalDate.now(), client.isHasPhoto());
     }
 
     @Transactional(readOnly = true)
@@ -86,10 +98,15 @@ public class GirviService {
         List<GirviRecord> records = result.getContent();
 
         Map<Long, List<GirviPayment>> paymentsByGirvi = loadPaymentsGrouped(records);
+        Set<Long> photoClientIds = loadPhotoClientIds(records);
         LocalDate today = LocalDate.now();
 
         List<GirviResponseDTO> content = records.stream()
-                .map(r -> GirviMapper.toResponse(r, paymentsByGirvi.getOrDefault(r.getId(), List.of()), today))
+                .map(r -> GirviMapper.toResponse(
+                        r,
+                        paymentsByGirvi.getOrDefault(r.getId(), List.of()),
+                        today,
+                        r.getClientId() != null && photoClientIds.contains(r.getClientId())))
                 .toList();
 
         return PagedResponseDTO.<GirviResponseDTO>builder()
@@ -107,7 +124,8 @@ public class GirviService {
     public GirviResponseDTO getRecordById(Long id) {
         GirviRecord record = findRecordOrThrow(id);
         List<GirviPayment> payments = girviPaymentRepository.findByGirviIdOrderByPaymentDateDescIdDesc(id);
-        return GirviMapper.toResponse(record, payments, LocalDate.now());
+        boolean hasPhoto = record.getClientId() != null && loadClientHasPhotoSafe(record.getClientId());
+        return GirviMapper.toResponse(record, payments, LocalDate.now(), hasPhoto);
     }
 
     @Transactional
@@ -123,13 +141,29 @@ public class GirviService {
             record.setReceiptNo(nextReceipt);
         }
 
-        record.setClientName(req.getClientName().trim());
-        record.setMobileNumber(trimToNull(req.getMobileNumber()));
-        record.setAddress(trimToNull(req.getAddress()));
-        record.setIdProofType(trimToNull(req.getIdProofType()));
-        record.setIdProofNumber(trimToNull(req.getIdProofNumber()));
-        record.setGuarantorName(trimToNull(req.getGuarantorName()));
-        record.setGuarantorPhone(trimToNull(req.getGuarantorPhone()));
+        if (req.getClientId() != null) {
+            GirviClient client = girviClientRepository.findById(req.getClientId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Selected Girvi client not found with ID: " + req.getClientId()));
+            record.setClientId(client.getId());
+            record.setClientName(client.getFullName());
+            record.setMobileNumber(client.getMobileNumber());
+            record.setAddress(client.getAddress());
+            record.setIdProofType(client.getIdProofType());
+            record.setIdProofNumber(client.getIdProofNumber());
+            record.setGuarantorName(client.getGuarantorName());
+            record.setGuarantorPhone(client.getGuarantorPhone());
+        } else if (record.getClientId() != null) {
+            throw new BadRequestException("Please select an existing Girvi client (or add a new client first).");
+        } else {
+            // Legacy record created before girvi_clients table
+            record.setClientName(req.getClientName().trim());
+            record.setMobileNumber(trimToNull(req.getMobileNumber()));
+            record.setAddress(trimToNull(req.getAddress()));
+            record.setIdProofType(trimToNull(req.getIdProofType()));
+            record.setIdProofNumber(trimToNull(req.getIdProofNumber()));
+            record.setGuarantorName(trimToNull(req.getGuarantorName()));
+            record.setGuarantorPhone(trimToNull(req.getGuarantorPhone()));
+        }
         record.setMetalType(req.getMetalType());
         record.setItemName(req.getItemName().trim());
         record.setPurity(trimToNull(req.getPurity()));
@@ -147,7 +181,8 @@ public class GirviService {
 
         GirviRecord saved = girviRecordRepository.save(record);
         List<GirviPayment> payments = girviPaymentRepository.findByGirviIdOrderByPaymentDateDescIdDesc(id);
-        return GirviMapper.toResponse(saved, payments, LocalDate.now());
+        boolean hasPhoto = resolveClientHasPhoto(saved.getClientId());
+        return GirviMapper.toResponse(saved, payments, LocalDate.now(), hasPhoto);
     }
 
     @Transactional
@@ -202,7 +237,7 @@ public class GirviService {
         girviRecordRepository.save(record);
 
         List<GirviPayment> payments = girviPaymentRepository.findByGirviIdOrderByPaymentDateDescIdDesc(girviId);
-        return GirviMapper.toResponse(record, payments, LocalDate.now());
+        return GirviMapper.toResponse(record, payments, LocalDate.now(), loadClientHasPhotoSafe(record.getClientId()));
     }
 
     @Transactional
@@ -233,7 +268,7 @@ public class GirviService {
         record.setStatus(remaining.isEmpty() ? GirviStatus.ACTIVE : GirviStatus.PARTIAL);
         girviRecordRepository.save(record);
 
-        return GirviMapper.toResponse(record, remaining, LocalDate.now());
+        return GirviMapper.toResponse(record, remaining, LocalDate.now(), loadClientHasPhotoSafe(record.getClientId()));
     }
 
     @Transactional
@@ -275,7 +310,7 @@ public class GirviService {
         girviRecordRepository.save(record);
 
         List<GirviPayment> payments = girviPaymentRepository.findByGirviIdOrderByPaymentDateDescIdDesc(girviId);
-        return GirviMapper.toResponse(record, payments, LocalDate.now());
+        return GirviMapper.toResponse(record, payments, LocalDate.now(), loadClientHasPhotoSafe(record.getClientId()));
     }
 
     @Transactional(readOnly = true)
@@ -334,6 +369,57 @@ public class GirviService {
         return GirviCsvExporter.export(records, paymentsByGirvi, allPayments, LocalDate.now());
     }
 
+    @Transactional
+    public GirviResponseDTO uploadItemPhoto(Long id, MultipartFile file) {
+        GirviRecord record = findRecordOrThrow(id);
+        String oldPath = record.getItemPhotoPath();
+
+        GirviPhotoStorageService.StoredPhoto stored = photoStorageService.savePhoto(
+                GirviPhotoStorageService.Folder.ITEMS, "item", id, file);
+
+        record.setItemPhotoPath(stored.relativePath());
+        record.setItemPhotoContentType(stored.contentType());
+        record.setHasItemPhoto(true);
+        GirviRecord saved = girviRecordRepository.save(record);
+
+        if (oldPath != null && !oldPath.equals(stored.relativePath())) {
+            photoStorageService.deletePhotoQuietly(GirviPhotoStorageService.Folder.ITEMS, oldPath);
+        }
+
+        List<GirviPayment> payments = girviPaymentRepository.findByGirviIdOrderByPaymentDateDescIdDesc(id);
+        return GirviMapper.toResponse(saved, payments, LocalDate.now(), loadClientHasPhotoSafe(saved.getClientId()));
+    }
+
+    @Transactional
+    public GirviResponseDTO deleteItemPhoto(Long id) {
+        GirviRecord record = findRecordOrThrow(id);
+        String oldPath = record.getItemPhotoPath();
+
+        record.setItemPhotoPath(null);
+        record.setItemPhotoContentType(null);
+        record.setHasItemPhoto(false);
+        GirviRecord saved = girviRecordRepository.save(record);
+
+        photoStorageService.deletePhotoQuietly(GirviPhotoStorageService.Folder.ITEMS, oldPath);
+
+        List<GirviPayment> payments = girviPaymentRepository.findByGirviIdOrderByPaymentDateDescIdDesc(id);
+        return GirviMapper.toResponse(saved, payments, LocalDate.now(), loadClientHasPhotoSafe(saved.getClientId()));
+    }
+
+    @Transactional(readOnly = true)
+    public ItemPhotoPayload loadItemPhoto(Long id) {
+        GirviRecord record = findRecordOrThrow(id);
+        if (!record.isHasItemPhoto() || record.getItemPhotoPath() == null || record.getItemPhotoPath().isBlank()) {
+            throw new ResourceNotFoundException("No ornament photo uploaded for this Girvi entry.");
+        }
+        byte[] bytes = photoStorageService.loadPhoto(GirviPhotoStorageService.Folder.ITEMS, record.getItemPhotoPath());
+        String ct = record.getItemPhotoContentType() != null ? record.getItemPhotoContentType() : "image/jpeg";
+        return new ItemPhotoPayload(bytes, ct);
+    }
+
+    public record ItemPhotoPayload(byte[] data, String contentType) {
+    }
+
     private GirviRecord findRecordOrThrow(Long id) {
         return girviRecordRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Girvi record not found with ID: " + id));
@@ -382,5 +468,32 @@ public class GirviService {
         if (val == null) return null;
         String trimmed = val.trim();
         return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private boolean resolveClientHasPhoto(Long clientId) {
+        if (clientId == null) return false;
+        return girviClientRepository.findById(clientId)
+                .orElseThrow(() -> new ResourceNotFoundException("Selected Girvi client not found with ID: " + clientId))
+                .isHasPhoto();
+    }
+
+    private boolean loadClientHasPhotoSafe(Long clientId) {
+        if (clientId == null) return false;
+        return girviClientRepository.findById(clientId)
+                .map(com.MJ.demo.entity.GirviClient::isHasPhoto)
+                .orElse(false);
+    }
+
+    private Set<Long> loadPhotoClientIds(List<GirviRecord> records) {
+        List<Long> clientIds = records.stream()
+                .map(GirviRecord::getClientId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        if (clientIds.isEmpty()) return Set.of();
+        return girviClientRepository.findAllById(clientIds).stream()
+                .filter(com.MJ.demo.entity.GirviClient::isHasPhoto)
+                .map(com.MJ.demo.entity.GirviClient::getId)
+                .collect(Collectors.toSet());
     }
 }

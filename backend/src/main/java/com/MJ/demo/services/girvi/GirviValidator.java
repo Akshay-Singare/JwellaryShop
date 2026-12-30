@@ -21,13 +21,28 @@ public final class GirviValidator {
     private GirviValidator() {
     }
 
-    public static void validateRecordRequest(GirviRequestDTO req) {
-        if (req.getClientName() == null || req.getClientName().trim().length() < 2) {
+    public static void validateClientFields(
+            String fullName,
+            String mobileNumber,
+            String guarantorPhone,
+            String idProofType,
+            String idProofNumber) {
+        if (fullName == null || fullName.trim().length() < 2) {
             throw new BadRequestException("Client name must be at least 2 characters.");
         }
+        validateOptionalMobile(mobileNumber, "Mobile number");
+        validateOptionalMobile(guarantorPhone, "Guarantor phone");
+        validateIdProof(idProofType, idProofNumber);
+    }
 
-        validateOptionalMobile(req.getMobileNumber(), "Mobile number");
-        validateOptionalMobile(req.getGuarantorPhone(), "Guarantor phone");
+    public static void validateRecordRequest(GirviRequestDTO req) {
+        validateClientFields(
+                req.getClientName(),
+                req.getMobileNumber(),
+                req.getGuarantorPhone(),
+                req.getIdProofType(),
+                req.getIdProofNumber()
+        );
 
         if (req.getReceiptNo() != null && !req.getReceiptNo().isBlank()) {
             String receipt = req.getReceiptNo().trim();

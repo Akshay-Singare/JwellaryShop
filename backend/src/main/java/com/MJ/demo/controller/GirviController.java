@@ -11,6 +11,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -73,6 +74,28 @@ public class GirviController {
             @PathVariable Long id,
             @Valid @RequestBody GirviCloseRequestDTO request) {
         return ResponseEntity.ok(girviService.closeAndRelease(id, request));
+    }
+
+    @PostMapping(value = "/{id}/item-photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<GirviResponseDTO> uploadItemPhoto(
+            @PathVariable Long id,
+            @RequestParam("file") MultipartFile file) {
+        return ResponseEntity.ok(girviService.uploadItemPhoto(id, file));
+    }
+
+    @DeleteMapping("/{id}/item-photo")
+    public ResponseEntity<GirviResponseDTO> deleteItemPhoto(@PathVariable Long id) {
+        return ResponseEntity.ok(girviService.deleteItemPhoto(id));
+    }
+
+    @GetMapping("/{id}/item-photo")
+    public ResponseEntity<byte[]> getItemPhoto(@PathVariable Long id) {
+        GirviService.ItemPhotoPayload payload = girviService.loadItemPhoto(id);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(payload.contentType()))
+                .header(HttpHeaders.CACHE_CONTROL, "private, no-store, max-age=0")
+                .header("X-Content-Type-Options", "nosniff")
+                .body(payload.data());
     }
 
     @GetMapping(value = "/export", produces = "text/csv")

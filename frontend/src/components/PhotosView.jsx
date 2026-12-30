@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api';
 import { formatDateTime } from '../utils/format';
+import { formatFileSize, optimizeImageForUpload } from '../utils/imageOptimizer';
 
 const PHOTO_CATEGORIES = ['Gold', 'Silver', 'Diamond', 'Other'];
 const MAX_FALLBACK = 35;
@@ -25,6 +26,7 @@ export default function PhotosView({ onConnectionChange, notify, refreshKey }) {
 
   const [editingPhoto, setEditingPhoto] = useState(null);
   const [selectedFile, setSelectedFile] = useState(null);
+  const [sizeInfo, setSizeInfo] = useState('');
   const [previewUrl, setPreviewUrl] = useState('');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -68,9 +70,10 @@ export default function PhotosView({ onConnectionChange, notify, refreshKey }) {
     return v ? `${base}?v=${v}` : base;
   }
 
-  function handleFileSelect(e) {
+  async function handleFileSelect(e) {
     const file = e.target.files?.[0] || null;
     if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setSizeInfo('');
 
     if (!file) {
       setSelectedFile(null);
@@ -78,22 +81,26 @@ export default function PhotosView({ onConnectionChange, notify, refreshKey }) {
       return;
     }
 
-    if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) {
-      notify('Please select a JPG, PNG, WEBP, or GIF image.', 'error');
+    try {
+      const result = await optimizeImageForUpload(file, 'gallery');
+      setSelectedFile(result.file);
+      setPreviewUrl(URL.createObjectURL(result.file));
+      setSizeInfo(
+        `Auto-resized: ${formatFileSize(result.originalBytes)} → ${formatFileSize(result.compressedBytes)}`
+      );
+    } catch (err) {
+      notify(err.message || 'Could not process image.', 'error');
       e.target.value = '';
       setSelectedFile(null);
       setPreviewUrl('');
-      return;
     }
-
-    setSelectedFile(file);
-    setPreviewUrl(URL.createObjectURL(file));
   }
 
   function resetForm() {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setEditingPhoto(null);
     setSelectedFile(null);
+    setSizeInfo('');
     setPreviewUrl('');
     setTitle('');
     setDescription('');
@@ -105,6 +112,7 @@ export default function PhotosView({ onConnectionChange, notify, refreshKey }) {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setEditingPhoto(photo);
     setSelectedFile(null);
+    setSizeInfo('');
     setPreviewUrl('');
     setTitle(photo.title || '');
     setDescription(photo.description || '');
@@ -234,11 +242,12 @@ export default function PhotosView({ onConnectionChange, notify, refreshKey }) {
                 ref={fileInputRef}
                 id="photo-file"
                 type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif"
+                accept="image/*"
                 className="input"
                 disabled={formDisabled}
                 onChange={handleFileSelect}
               />
+              {sizeInfo && <span className="calc-hint">{sizeInfo} ✓</span>}
             </div>
 
             <div className="field">

@@ -18,9 +18,53 @@ export default function GirviReceiptModal({ record, initialKind = 'pledge', onCl
   );
   const [shop, setShop] = useState(DEFAULT_SHOP);
   const [ownerName, setOwnerName] = useState('');
+  const [clientPhotoUrl, setClientPhotoUrl] = useState('');
+  const [itemPhotoUrl, setItemPhotoUrl] = useState('');
   const [busy, setBusy] = useState('');
   const [readyShareFile, setReadyShareFile] = useState(null);
   const cardRef = useRef(null);
+
+  useEffect(() => {
+    if (!record?.clientId || !record?.clientHasPhoto) return undefined;
+    let cancelled = false;
+    let localUrl = '';
+    api
+      .fetchGirviClientPhotoBlob(record.clientId)
+      .then((blob) => {
+        if (cancelled || !blob) return;
+        localUrl = URL.createObjectURL(blob);
+        setClientPhotoUrl(localUrl);
+      })
+      .catch(() => {
+        if (!cancelled) setClientPhotoUrl('');
+      });
+    return () => {
+      cancelled = true;
+      if (localUrl) URL.revokeObjectURL(localUrl);
+      setClientPhotoUrl('');
+    };
+  }, [record?.clientId, record?.clientHasPhoto]);
+
+  useEffect(() => {
+    if (!record?.id || !record?.hasItemPhoto) return undefined;
+    let cancelled = false;
+    let localUrl = '';
+    api
+      .fetchGirviItemPhotoBlob(record.id)
+      .then((blob) => {
+        if (cancelled || !blob) return;
+        localUrl = URL.createObjectURL(blob);
+        setItemPhotoUrl(localUrl);
+      })
+      .catch(() => {
+        if (!cancelled) setItemPhotoUrl('');
+      });
+    return () => {
+      cancelled = true;
+      if (localUrl) URL.revokeObjectURL(localUrl);
+      setItemPhotoUrl('');
+    };
+  }, [record?.id, record?.hasItemPhoto]);
 
   useEffect(() => {
     api
@@ -46,13 +90,66 @@ export default function GirviReceiptModal({ record, initialKind = 'pledge', onCl
   const fileName = `${record.receiptNo}-${isRelease ? 'Release' : 'Pledge'}.pdf`;
   const websiteUrl = getWebsiteUrl();
 
+  async function waitForImages(container) {
+    const imgs = Array.from(container.querySelectorAll('img'));
+    await Promise.all(
+      imgs.map((img) => {
+        if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+        return new Promise((resolve) => {
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+          setTimeout(resolve, 2500);
+        });
+      })
+    );
+  }
+
   async function renderCanvas() {
-    if (!cardRef.current) throw new Error('Receipt preview is not ready.');
-    return html2canvas(cardRef.current, {
+    const element = cardRef.current;
+    if (!element) throw new Error('Receipt preview is not ready.');
+    await waitForImages(element);
+
+    // Clone card at full desktop A4 width (720px) with overflow visible so html2canvas
+    // captures EVERY section (logo + all Girvi data + terms + signatures + footer)
+    // regardless of scroll position or phone screen width.
+    return html2canvas(element, {
       scale: 2,
       backgroundColor: '#ffffff',
       useCORS: true,
       logging: false,
+      scrollX: 0,
+      scrollY: 0,
+      windowWidth: 900,
+      onclone(clonedDoc) {
+        const clonedCard = clonedDoc.querySelector('.girvi-receipt-card');
+        if (!clonedCard) return;
+
+        // Unclip all ancestor containers in the clone so nothing gets cut off at the top header
+        let parent = clonedCard.parentElement;
+        while (parent) {
+          parent.style.overflow = 'visible';
+          parent.style.maxHeight = 'none';
+          parent.style.height = 'auto';
+          parent.style.display = 'block';
+          parent.style.position = 'static';
+          parent.style.transform = 'none';
+          parent = parent.parentElement;
+        }
+
+        clonedCard.style.width = '720px';
+        clonedCard.style.maxWidth = 'none';
+        clonedCard.style.height = 'auto';
+        clonedCard.style.maxHeight = 'none';
+        clonedCard.style.overflow = 'visible';
+        clonedCard.style.boxShadow = 'none';
+        clonedCard.style.margin = '0';
+        clonedCard.style.borderRadius = '8px';
+
+        // Force 2-column receipt layout even when generated from a narrow mobile phone
+        clonedCard.querySelectorAll('.girvi-receipt-grid').forEach((grid) => {
+          grid.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
+        });
+      },
     });
   }
 
@@ -65,10 +162,19 @@ export default function GirviReceiptModal({ record, initialKind = 'pledge', onCl
       format: 'a4',
     });
     const pageW = pdf.internal.pageSize.getWidth();
-    const margin = 28;
-    const renderW = pageW - margin * 2;
-    const renderH = (canvas.height * renderW) / canvas.width;
-    pdf.addImage(imgData, 'JPEG', margin, margin, renderW, renderH, undefined, 'FAST');
+    const pageH = pdf.internal.pageSize.getHeight();
+    const margin = 24;
+    const usableW = pageW - margin * 2;
+    const usableH = pageH - margin * 2;
+
+    let renderW = usableW;
+    let renderH = (canvas.height * renderW) / canvas.width;
+    if (renderH > usableH) {
+      renderH = usableH;
+      renderW = (canvas.width * renderH) / canvas.height;
+    }
+    const offsetX = (pageW - renderW) / 2;
+    pdf.addImage(imgData, 'JPEG', offsetX, margin, renderW, renderH, undefined, 'FAST');
     return pdf.output('blob');
   }
 
@@ -252,6 +358,8 @@ export default function GirviReceiptModal({ record, initialKind = 'pledge', onCl
             record={record}
             shop={shop}
             ownerName={ownerName}
+            clientPhotoUrl={clientPhotoUrl}
+            itemPhotoUrl={itemPhotoUrl}
             websiteUrl={websiteUrl}
             isRelease={isRelease}
           />

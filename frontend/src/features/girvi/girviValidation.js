@@ -110,6 +110,43 @@ export function validateGirviForm(form) {
   return errors;
 }
 
+export function validateGirviClientForm(form) {
+  const errors = {};
+  const fullName = String(form.fullName || '').trim();
+  if (fullName.length < 2) {
+    errors.fullName = 'Client name must be at least 2 characters.';
+  } else if (fullName.length > 120) {
+    errors.fullName = 'Client name must be at most 120 characters.';
+  }
+
+  const mobile = String(form.mobileNumber || '').trim();
+  if (mobile && !INDIAN_MOBILE_RE.test(mobile)) {
+    errors.mobileNumber = 'Enter a valid 10-digit mobile number (starts with 6-9).';
+  }
+
+  const gPhone = String(form.guarantorPhone || '').trim();
+  if (gPhone && !INDIAN_MOBILE_RE.test(gPhone)) {
+    errors.guarantorPhone = 'Enter a valid 10-digit phone number (starts with 6-9).';
+  }
+
+  const idNo = String(form.idProofNumber || '').trim();
+  if (idNo) {
+    if (form.idProofType === 'Aadhaar Card') {
+      if (!AADHAAR_RE.test(idNo.replace(/[\s-]+/g, ''))) {
+        errors.idProofNumber = 'Enter a valid 12-digit Aadhaar number.';
+      }
+    } else if (form.idProofType === 'PAN Card') {
+      if (!PAN_RE.test(idNo.toUpperCase())) {
+        errors.idProofNumber = 'PAN must match format ABCDE1234F.';
+      }
+    } else if (idNo.length < 3) {
+      errors.idProofNumber = 'ID proof number must be at least 3 characters.';
+    }
+  }
+
+  return errors;
+}
+
 export function validatePaymentForm({ payDate, payAmount, pledgeDate, payType, remainingPrincipal }) {
   const errors = {};
   if (!payDate) {

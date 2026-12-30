@@ -26,11 +26,15 @@ backend/HELP.md
 !**/src/main/**/build/
 !**/src/test/**/build/
 
-# Runtime uploaded jewellery photos & customer Pavti PDFs
+# Runtime uploaded jewellery photos, Girvi client/item photos & customer Pavti PDFs
 backend/public/photos/*
 backend/public/reports/*
+backend/public/clients/*
+backend/public/items/*
 !backend/public/photos/.gitkeep
 !backend/public/reports/.gitkeep
+!backend/public/clients/.gitkeep
+!backend/public/items/.gitkeep
 
 # =========================
 # Logs & Temp Files

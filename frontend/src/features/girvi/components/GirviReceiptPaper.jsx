@@ -2,9 +2,10 @@ import { forwardRef } from 'react';
 import BrandLogo from '../../../components/BrandLogo';
 import { formatCurrency, formatDate } from '../../../utils/format';
 import { DEFAULT_SHOP, formatWeight, metalLabel, todayIsoDate } from '../girviUtils';
+import { formatBillingMonth } from '../pendingInterestUtils';
 
 const GirviReceiptPaper = forwardRef(function GirviReceiptPaper(
-  { record, shop, ownerName, websiteUrl, isRelease },
+  { record, shop, ownerName, clientPhotoUrl = '', itemPhotoUrl = '', websiteUrl, isRelease },
   ref
 ) {
   const payments = record.payments || [];
@@ -51,7 +52,16 @@ const GirviReceiptPaper = forwardRef(function GirviReceiptPaper(
 
         <div className="girvi-receipt-grid">
           <div className="girvi-receipt-box">
-            <h4>Client Details (ग्राहक)</h4>
+            <div className="girvi-receipt-client-head">
+              <h4 style={{ margin: 0 }}>Client Details (ग्राहक)</h4>
+              {clientPhotoUrl && (
+                <img
+                  src={clientPhotoUrl}
+                  alt={record.clientName || 'Client'}
+                  className="girvi-receipt-photo"
+                />
+              )}
+            </div>
             <div className="girvi-receipt-kv"><span>Name</span><strong>{record.clientName}</strong></div>
             <div className="girvi-receipt-kv"><span>Mobile</span><strong>{record.mobileNumber || '—'}</strong></div>
             {record.address && (
@@ -72,7 +82,16 @@ const GirviReceiptPaper = forwardRef(function GirviReceiptPaper(
           </div>
 
           <div className="girvi-receipt-box">
-            <h4>Ornament Details (तारण दागिना)</h4>
+            <div className="girvi-receipt-client-head">
+              <h4 style={{ margin: 0 }}>Ornament Details (तारण दागिना)</h4>
+              {itemPhotoUrl && (
+                <img
+                  src={itemPhotoUrl}
+                  alt={record.itemName || 'Pledged ornament'}
+                  className="girvi-receipt-photo"
+                />
+              )}
+            </div>
             <div className="girvi-receipt-kv"><span>Item</span><strong>{record.itemName}</strong></div>
             <div className="girvi-receipt-kv"><span>Metal</span><strong>{metalLabel(record.metalType)}</strong></div>
             <div className="girvi-receipt-kv"><span>Purity</span><strong>{record.purity || '—'}</strong></div>
@@ -134,6 +153,7 @@ const GirviReceiptPaper = forwardRef(function GirviReceiptPaper(
               <div key={p.id} className="girvi-receipt-kv">
                 <span>
                   {formatDate(p.paymentDate)} · {p.paymentType.replace('_', ' ')} ({p.paymentMode})
+                  {p.billingMonth ? ` · For ${formatBillingMonth(p.billingMonth)}` : ''}
                   {p.note ? ` — ${p.note}` : ''}
                 </span>
                 <strong>{formatCurrency(p.amount)}</strong>

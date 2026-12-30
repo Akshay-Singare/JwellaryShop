@@ -71,7 +71,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/public/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/me").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/auth/profile").hasRole("ADMIN")
-                        // Girvi (gold/silver pledge, payments & monthly pending interest) — strictly ADMIN-only
+                        // Girvi (clients, gold/silver pledge, payments & monthly pending interest) — strictly ADMIN-only
+                        .requestMatchers("/api/girvi/clients/**").hasRole("ADMIN")
                         .requestMatchers("/api/girvi/pending-interest/**").hasRole("ADMIN")
                         .requestMatchers("/api/girvi/**").hasRole("ADMIN")
                         // All business APIs (customers, dashboard, metal-rates, PDFs) are ADMIN-only

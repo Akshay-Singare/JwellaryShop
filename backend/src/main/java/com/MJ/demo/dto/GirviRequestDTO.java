@@ -26,6 +26,8 @@ public class GirviRequestDTO {
     @Size(max = 40, message = "Receipt number must be at most 40 characters.")
     private String receiptNo;
 
+    private Long clientId;
+
     @NotBlank(message = "Client name is required.")
     @Size(max = 120, message = "Client name must be at most 120 characters.")
     private String clientName;

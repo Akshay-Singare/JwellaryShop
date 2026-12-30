@@ -21,6 +21,8 @@ import java.util.List;
 public class GirviResponseDTO {
     private Long id;
     private String receiptNo;
+    private Long clientId;
+    private Boolean clientHasPhoto;
 
     private String clientName;
     private String mobileNumber;
@@ -37,6 +39,7 @@ public class GirviResponseDTO {
     private BigDecimal netWeightGrams;
     private BigDecimal estimatedValue;
     private String packetNo;
+    private Boolean hasItemPhoto;
 
     private BigDecimal principalAmount;
     private GirviPaymentMode paymentMode;

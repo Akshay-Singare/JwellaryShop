@@ -44,8 +44,12 @@ logs/
 ### Uploaded Media & Generated Pavti PDFs ###
 public/photos/*
 public/reports/*
+public/clients/*
+public/items/*
 !public/photos/.gitkeep
 !public/reports/.gitkeep
+!public/clients/.gitkeep
+!public/items/.gitkeep
 
 ### OS Files ###
 .DS_Store

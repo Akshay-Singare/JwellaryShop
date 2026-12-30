@@ -416,4 +416,144 @@ export const api = {
   markPendingInterestPaid(id) {
     return request(`/api/girvi/pending-interest/${id}/mark-paid`, { method: 'POST' });
   },
+
+  getGirviClientsPage({ search = '', page = 0, size = 10 } = {}) {
+    return request('/api/girvi/clients', {}, { search, page, size });
+  },
+
+  searchGirviClients(q = '') {
+    return request('/api/girvi/clients/search', {}, { q });
+  },
+
+  getGirviClientById(id) {
+    return request(`/api/girvi/clients/${id}`);
+  },
+
+  createGirviClient(payload) {
+    return request('/api/girvi/clients', { method: 'POST', body: payload });
+  },
+
+  updateGirviClient(id, payload) {
+    return request(`/api/girvi/clients/${id}`, { method: 'PUT', body: payload });
+  },
+
+  async uploadGirviClientPhoto(id, file) {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const path = `/api/girvi/clients/${id}/photo`;
+    const url = buildUrl(path);
+    const requestToken = authStorage.getToken();
+    let response;
+    try {
+      response = await fetch(url, {
+        method: 'POST',
+        credentials: 'include',
+        headers: buildAuthHeaders(requestToken),
+        body: formData,
+      });
+    } catch {
+      throw createNetworkError();
+    }
+
+    const contentType = response.headers.get('content-type') || '';
+    const data = contentType.includes('application/json') ? await response.json() : null;
+    if (!response.ok) {
+      if (response.status === 401) {
+        handleUnauthorized(path, requestToken, data?.message);
+      }
+      const err = new Error(data?.message || `Failed to upload client photo (${response.status})`);
+      err.status = response.status;
+      throw err;
+    }
+    return data;
+  },
+
+  deleteGirviClientPhoto(id) {
+    return request(`/api/girvi/clients/${id}/photo`, { method: 'DELETE' });
+  },
+
+  async uploadGirviItemPhoto(id, file) {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const path = `/api/girvi/${id}/item-photo`;
+    const url = buildUrl(path);
+    const requestToken = authStorage.getToken();
+    let response;
+    try {
+      response = await fetch(url, {
+        method: 'POST',
+        credentials: 'include',
+        headers: buildAuthHeaders(requestToken),
+        body: formData,
+      });
+    } catch {
+      throw createNetworkError();
+    }
+
+    const contentType = response.headers.get('content-type') || '';
+    const data = contentType.includes('application/json') ? await response.json() : null;
+    if (!response.ok) {
+      if (response.status === 401) {
+        handleUnauthorized(path, requestToken, data?.message);
+      }
+      const err = new Error(data?.message || `Failed to upload ornament photo (${response.status})`);
+      err.status = response.status;
+      throw err;
+    }
+    return data;
+  },
+
+  deleteGirviItemPhoto(id) {
+    return request(`/api/girvi/${id}/item-photo`, { method: 'DELETE' });
+  },
+
+  async fetchGirviItemPhotoBlob(id) {
+    const path = `/api/girvi/${id}/item-photo`;
+    const url = buildUrl(path);
+    const requestToken = authStorage.getToken();
+    let response;
+    try {
+      response = await fetch(url, {
+        method: 'GET',
+        credentials: 'include',
+        headers: buildAuthHeaders(requestToken),
+      });
+    } catch {
+      throw createNetworkError();
+    }
+    if (response.status === 404) return null;
+    if (!response.ok) {
+      if (response.status === 401) {
+        handleUnauthorized(path, requestToken, 'Unauthorized');
+      }
+      throw new Error(`Failed to load ornament photo (${response.status})`);
+    }
+    return response.blob();
+  },
+
+  async fetchGirviClientPhotoBlob(id) {
+    const path = `/api/girvi/clients/${id}/photo`;
+    const url = buildUrl(path);
+    const requestToken = authStorage.getToken();
+    let response;
+    try {
+      response = await fetch(url, {
+        method: 'GET',
+        credentials: 'include',
+        headers: buildAuthHeaders(requestToken),
+      });
+    } catch {
+      throw createNetworkError();
+    }
+    if (response.status === 404) return null;
+    if (!response.ok) {
+      if (response.status === 401) {
+        handleUnauthorized(path, requestToken, 'Unauthorized');
+      }
+      throw new Error(`Failed to load client photo (${response.status})`);
+    }
+    return response.blob();
+  },
 };

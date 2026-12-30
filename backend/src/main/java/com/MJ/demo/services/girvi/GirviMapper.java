@@ -22,6 +22,11 @@ public final class GirviMapper {
     }
 
     public static GirviResponseDTO toResponse(GirviRecord r, List<GirviPayment> payments, LocalDate asOfDate) {
+        return toResponse(r, payments, asOfDate, false);
+    }
+
+    public static GirviResponseDTO toResponse(
+            GirviRecord r, List<GirviPayment> payments, LocalDate asOfDate, boolean clientHasPhoto) {
         BigDecimal interestPaid = GirviInterestCalculator.sumByType(payments, GirviPaymentType.INTEREST);
         BigDecimal principalPaid = GirviInterestCalculator.sumByType(payments, GirviPaymentType.PRINCIPAL);
         BigDecimal fullSettlementPaid = GirviInterestCalculator.sumByType(payments, GirviPaymentType.FULL_SETTLEMENT);
@@ -53,6 +58,8 @@ public final class GirviMapper {
         return GirviResponseDTO.builder()
                 .id(r.getId())
                 .receiptNo(r.getReceiptNo())
+                .clientId(r.getClientId())
+                .clientHasPhoto(clientHasPhoto)
                 .clientName(r.getClientName())
                 .mobileNumber(r.getMobileNumber())
                 .address(r.getAddress())
@@ -67,6 +74,7 @@ public final class GirviMapper {
                 .netWeightGrams(r.getNetWeightGrams())
                 .estimatedValue(r.getEstimatedValue())
                 .packetNo(r.getPacketNo())
+                .hasItemPhoto(r.isHasItemPhoto())
                 .principalAmount(r.getPrincipalAmount())
                 .paymentMode(r.getPaymentMode())
                 .interestRateMonthly(r.getInterestRateMonthly())

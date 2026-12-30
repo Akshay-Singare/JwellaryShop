@@ -1,6 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { api } from '../../api';
+import GirviClientFormModal from './components/GirviClientFormModal';
+import GirviClientPicker from './components/GirviClientPicker';
 import GirviInterestPreview from './components/GirviInterestPreview';
+import GirviItemPhotoPicker from './components/GirviItemPhotoPicker';
 import {
   ID_PROOF_TYPES,
   METAL_OPTIONS,
@@ -15,17 +18,18 @@ import {
   validateGirviForm,
 } from './girviValidation';
 
-function createInitialForm(record) {
+function createInitialForm(record, initialClient = null) {
   if (!record) {
     return {
       receiptNo: '',
-      clientName: '',
-      mobileNumber: '',
-      address: '',
-      idProofType: 'Aadhaar Card',
-      idProofNumber: '',
-      guarantorName: '',
-      guarantorPhone: '',
+      clientId: initialClient?.id ?? null,
+      clientName: initialClient?.fullName || '',
+      mobileNumber: initialClient?.mobileNumber || '',
+      address: initialClient?.address || '',
+      idProofType: initialClient?.idProofType || 'Aadhaar Card',
+      idProofNumber: initialClient?.idProofNumber || '',
+      guarantorName: initialClient?.guarantorName || '',
+      guarantorPhone: initialClient?.guarantorPhone || '',
       metalType: 'GOLD',
       itemName: '',
       purity: '',
@@ -45,6 +49,7 @@ function createInitialForm(record) {
 
   return {
     receiptNo: record.receiptNo || '',
+    clientId: record.clientId ?? null,
     clientName: record.clientName || '',
     mobileNumber: record.mobileNumber || '',
     address: record.address || '',
@@ -69,12 +74,72 @@ function createInitialForm(record) {
   };
 }
 
-export default function GirviFormModal({ record, onClose, onSaved, notify }) {
+export default function GirviFormModal({ record, initialClient = null, onClose, onSaved, notify }) {
   const isEdit = Boolean(record?.id);
-  const [form, setForm] = useState(() => createInitialForm(record));
+  const [form, setForm] = useState(() => createInitialForm(record, initialClient));
+  const [selectedClient, setSelectedClient] = useState(() =>
+    initialClient
+      ? initialClient
+      : record?.clientId
+      ? {
+          id: record.clientId,
+          fullName: record.clientName,
+          mobileNumber: record.mobileNumber,
+          address: record.address,
+          hasPhoto: Boolean(record.clientHasPhoto),
+        }
+      : null
+  );
+  const [showNewClientModal, setShowNewClientModal] = useState(false);
+  const [itemPhotoFile, setItemPhotoFile] = useState(null);
+  const [itemPhotoPreview, setItemPhotoPreview] = useState('');
+  const [removeExistingItemPhoto, setRemoveExistingItemPhoto] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
+
+  useEffect(() => {
+    return () => {
+      if (itemPhotoPreview) URL.revokeObjectURL(itemPhotoPreview);
+    };
+  }, [itemPhotoPreview]);
+
+  function applySelectedClient(client) {
+    setSelectedClient(client);
+    setForm((prev) => ({
+      ...prev,
+      clientId: client.id,
+      clientName: client.fullName || '',
+      mobileNumber: sanitizePhoneInput(client.mobileNumber || ''),
+      address: client.address || '',
+      idProofType: client.idProofType || 'Aadhaar Card',
+      idProofNumber: client.idProofNumber || '',
+      guarantorName: client.guarantorName || '',
+      guarantorPhone: sanitizePhoneInput(client.guarantorPhone || ''),
+    }));
+    setFieldErrors((prev) => {
+      const copy = { ...prev };
+      delete copy.clientName;
+      delete copy.mobileNumber;
+      delete copy.idProofNumber;
+      delete copy.guarantorPhone;
+      return copy;
+    });
+  }
+
+  function clearSelectedClient() {
+    setSelectedClient(null);
+    setForm((prev) => ({
+      ...prev,
+      clientId: null,
+      clientName: '',
+      mobileNumber: '',
+      address: '',
+      idProofNumber: '',
+      guarantorName: '',
+      guarantorPhone: '',
+    }));
+  }
 
   function updateField(key, value) {
     let nextValue = value;
@@ -112,6 +177,12 @@ export default function GirviFormModal({ record, onClose, onSaved, notify }) {
     e.preventDefault();
     setError('');
 
+    if ((!isEdit || record?.clientId) && !form.clientId) {
+      setFieldErrors({ clientName: 'Please select an existing client first (or click "+ New Client").' });
+      setError('Please select a saved Girvi client before saving this entry.');
+      return;
+    }
+
     const validationErrors = validateGirviForm(form);
     if (Object.keys(validationErrors).length > 0) {
       setFieldErrors(validationErrors);
@@ -124,6 +195,7 @@ export default function GirviFormModal({ record, onClose, onSaved, notify }) {
 
     const payload = {
       receiptNo: form.receiptNo.trim() || null,
+      clientId: form.clientId || null,
       clientName: form.clientName.trim(),
       mobileNumber: form.mobileNumber.trim() || null,
       address: form.address.trim() || null,
@@ -148,13 +220,36 @@ export default function GirviFormModal({ record, onClose, onSaved, notify }) {
     };
 
     try {
-      const saved = isEdit
+      let saved = isEdit
         ? await api.updateGirvi(record.id, payload)
         : await api.createGirvi(payload);
-      notify?.(
-        isEdit ? 'Girvi entry updated successfully.' : `Girvi entry ${saved.receiptNo} saved.`,
-        'success'
-      );
+
+      let photoWarning = '';
+      if (itemPhotoFile) {
+        try {
+          saved = await api.uploadGirviItemPhoto(saved.id, itemPhotoFile);
+        } catch (photoErr) {
+          photoWarning = photoErr.message || 'Ornament photo could not be uploaded.';
+        }
+      } else if (isEdit && removeExistingItemPhoto && record?.hasItemPhoto) {
+        try {
+          saved = await api.deleteGirviItemPhoto(saved.id);
+        } catch (photoErr) {
+          photoWarning = photoErr.message || 'Old ornament photo could not be removed.';
+        }
+      }
+
+      if (photoWarning) {
+        notify?.(
+          `Girvi ${saved.receiptNo} saved, but ${photoWarning} You can update it via Edit.`,
+          'error'
+        );
+      } else {
+        notify?.(
+          isEdit ? 'Girvi entry updated successfully.' : `Girvi entry ${saved.receiptNo} saved.`,
+          'success'
+        );
+      }
       onSaved?.(saved, isEdit);
     } catch (err) {
       setError(err.message);
@@ -209,7 +304,7 @@ export default function GirviFormModal({ record, onClose, onSaved, notify }) {
         <div className="modal-header">
           <div>
             <h2>{isEdit ? `Edit Girvi — ${record.receiptNo}` : 'New Girvi (गिरवी नोंद)'}</h2>
-            <p className="muted">Enter client, ornament, money given, and exact interest details manually</p>
+            <p className="muted">Select a saved client (with photo), then enter ornament, amount &amp; interest</p>
           </div>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">×</button>
         </div>
@@ -219,7 +314,49 @@ export default function GirviFormModal({ record, onClose, onSaved, notify }) {
             {error && <div className="error-banner">{error}</div>}
 
             <div className="girvi-section">
-              <h3 className="girvi-section-title">1. Client Details (ग्राहकाची माहिती)</h3>
+              <h3 className="girvi-section-title">1. Select Girvi Client (ग्राहक निवडा)</h3>
+              <GirviClientPicker
+                selectedClient={selectedClient}
+                onSelect={applySelectedClient}
+                onClear={clearSelectedClient}
+                onAddNew={() => setShowNewClientModal(true)}
+              />
+              {fieldErrors.clientName && !selectedClient && (
+                <span className="field-error">{fieldErrors.clientName}</span>
+              )}
+
+              {selectedClient && (
+                <div className="girvi-grid" style={{ marginTop: 4 }}>
+                  {form.idProofNumber && (
+                    <div className="field">
+                      <span className="girvi-cell-sub">{form.idProofType || 'ID Proof'}</span>
+                      <strong>{form.idProofNumber}</strong>
+                    </div>
+                  )}
+                  {form.guarantorName && (
+                    <div className="field">
+                      <span className="girvi-cell-sub">Guarantor (जामीनदार)</span>
+                      <strong>
+                        {form.guarantorName}
+                        {form.guarantorPhone ? ` (${form.guarantorPhone})` : ''}
+                      </strong>
+                    </div>
+                  )}
+                  <div className="field">
+                    <label htmlFor="gv-packet">Packet / Locker No.</label>
+                    <input
+                      id="gv-packet"
+                      className="input"
+                      value={form.packetNo}
+                      onChange={(e) => updateField('packetNo', e.target.value)}
+                      placeholder="e.g. Box A-12"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Legacy fallback only when editing an older record created without a linked client */}
+              {isEdit && !selectedClient && !record?.clientId && (
               <div className="girvi-grid">
                 <div className="field girvi-col-span-2">
                   <label htmlFor="gv-client">Client Full Name *</label>
@@ -339,13 +476,14 @@ export default function GirviFormModal({ record, onClose, onSaved, notify }) {
                   {fieldErrors.guarantorPhone && <span className="field-error">{fieldErrors.guarantorPhone}</span>}
                 </div>
               </div>
+              )}
             </div>
 
             <div className="girvi-section">
               <h3 className="girvi-section-title">2. Pledged Ornament Details (तारण दागिना)</h3>
               <div className="girvi-grid">
                 <div className="field">
-                  <label htmlFor="gv-metal">Metal *</label>
+                  <label htmlFor="gv-metal">Metal / धातू *</label>
                   <select
                     id="gv-metal"
                     className="input"
@@ -359,7 +497,7 @@ export default function GirviFormModal({ record, onClose, onSaved, notify }) {
                 </div>
 
                 <div className="field girvi-col-span-2">
-                  <label htmlFor="gv-item">Item / Ornament Name *</label>
+                  <label htmlFor="gv-item">Item / दागिन्याचे नाव *</label>
                   <input
                     id="gv-item"
                     maxLength={200}
@@ -373,7 +511,7 @@ export default function GirviFormModal({ record, onClose, onSaved, notify }) {
                 </div>
 
                 <div className="field">
-                  <label htmlFor="gv-purity">Purity</label>
+                  <label htmlFor="gv-purity">Purity / शुद्धता (टंच)</label>
                   <input
                     id="gv-purity"
                     type="text"
@@ -386,7 +524,7 @@ export default function GirviFormModal({ record, onClose, onSaved, notify }) {
                 </div>
 
                 <div className="field">
-                  <label htmlFor="gv-gross">Gross Weight (g)</label>
+                  <label htmlFor="gv-gross">Gross Weight / एकूण वजन (g)</label>
                   <input
                     id="gv-gross"
                     type="number"
@@ -402,7 +540,7 @@ export default function GirviFormModal({ record, onClose, onSaved, notify }) {
                 </div>
 
                 <div className="field">
-                  <label htmlFor="gv-net">Net Weight (g)</label>
+                  <label htmlFor="gv-net">Net Weight / निव्वळ वजन (g)</label>
                   <input
                     id="gv-net"
                     type="number"
@@ -412,13 +550,13 @@ export default function GirviFormModal({ record, onClose, onSaved, notify }) {
                     className={`input ${fieldErrors.netWeightGrams ? 'girvi-input-error' : ''}`}
                     value={form.netWeightGrams}
                     onChange={(e) => updateField('netWeightGrams', e.target.value)}
-                    placeholder="After stone/lac deduction"
+                    placeholder="मणी/खडे वजा करून वजन"
                   />
                   {fieldErrors.netWeightGrams && <span className="field-error">{fieldErrors.netWeightGrams}</span>}
                 </div>
 
-                <div className="field">
-                  <label htmlFor="gv-est">Estimated Value (₹)</label>
+                <div className="field girvi-col-span-all">
+                  <label htmlFor="gv-est">Estimated Value / अंदाजे बाजार किंमत (₹)</label>
                   <input
                     id="gv-est"
                     type="number"
@@ -427,10 +565,29 @@ export default function GirviFormModal({ record, onClose, onSaved, notify }) {
                     className={`input ${fieldErrors.estimatedValue ? 'girvi-input-error' : ''}`}
                     value={form.estimatedValue}
                     onChange={(e) => updateField('estimatedValue', e.target.value)}
-                    placeholder="Market value on pledge day"
+                    placeholder="गिरवी ठेवलेल्या दिवशीची दागिन्याची बाजार किंमत (ऐच्छिक)"
                   />
                   {fieldErrors.estimatedValue && <span className="field-error">{fieldErrors.estimatedValue}</span>}
                 </div>
+
+                <GirviItemPhotoPicker
+                  girviId={isEdit ? record.id : null}
+                  hasExistingPhoto={Boolean(isEdit && record?.hasItemPhoto && !removeExistingItemPhoto)}
+                  previewUrl={itemPhotoPreview}
+                  onSelectCompressed={(compressed) => {
+                    if (itemPhotoPreview) URL.revokeObjectURL(itemPhotoPreview);
+                    setItemPhotoFile(compressed);
+                    setItemPhotoPreview(URL.createObjectURL(compressed));
+                    setRemoveExistingItemPhoto(false);
+                  }}
+                  onRemove={() => {
+                    if (itemPhotoPreview) URL.revokeObjectURL(itemPhotoPreview);
+                    setItemPhotoFile(null);
+                    setItemPhotoPreview('');
+                    setRemoveExistingItemPhoto(true);
+                  }}
+                  onError={(msg) => setError(msg)}
+                />
               </div>
             </div>
 
@@ -539,6 +696,17 @@ export default function GirviFormModal({ record, onClose, onSaved, notify }) {
           </div>
         </form>
       </div>
+
+      {showNewClientModal && (
+        <GirviClientFormModal
+          onClose={() => setShowNewClientModal(false)}
+          onSaved={(savedClient) => {
+            setShowNewClientModal(false);
+            applySelectedClient(savedClient);
+          }}
+          notify={notify}
+        />
+      )}
     </div>
   );
 }

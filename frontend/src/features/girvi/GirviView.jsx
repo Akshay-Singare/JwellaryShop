@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../api';
 import { formatCurrency, formatDate } from '../../utils/format';
+import GirviClientAvatar from './components/GirviClientAvatar';
+import GirviClientsView from './GirviClientsView';
 import GirviFormModal from './GirviFormModal';
 import GirviReceiptModal from './GirviReceiptModal';
 import GirviSettleModal from './GirviSettleModal';
 import { STATUS_LABELS, formatWeight, metalLabel } from './girviUtils';
 import './Girvi.css';
+import './GirviClients.css';
 
 const PAGE_SIZE = 10;
 
@@ -42,8 +45,10 @@ export default function GirviView({ onConnectionChange, refreshKey, notify }) {
   const [error, setError] = useState('');
   const [exporting, setExporting] = useState(false);
 
+  const [activeSubTab, setActiveSubTab] = useState('register');
   const [formOpen, setFormOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
+  const [preselectedClient, setPreselectedClient] = useState(null);
   const [settleRecord, setSettleRecord] = useState(null);
   const [receiptState, setReceiptState] = useState(null);
 
@@ -118,6 +123,7 @@ export default function GirviView({ onConnectionChange, refreshKey, notify }) {
   function handleRecordSaved(saved, wasEdit) {
     setFormOpen(false);
     setEditingRecord(null);
+    setPreselectedClient(null);
     loadSummary();
     loadRecords();
     if (!wasEdit && saved) {
@@ -167,6 +173,36 @@ export default function GirviView({ onConnectionChange, refreshKey, notify }) {
         </div>
       </div>
 
+      <div className="girvi-subtab-bar">
+        <button
+          type="button"
+          className={`girvi-pill ${activeSubTab === 'register' ? 'active' : ''}`}
+          onClick={() => setActiveSubTab('register')}
+        >
+          Girvi Register (गिरवी यादी)
+        </button>
+        <button
+          type="button"
+          className={`girvi-pill ${activeSubTab === 'clients' ? 'active' : ''}`}
+          onClick={() => setActiveSubTab('clients')}
+        >
+          Saved Clients (ग्राहक यादी)
+        </button>
+      </div>
+
+      {activeSubTab === 'clients' ? (
+        <GirviClientsView
+          onConnectionChange={onConnectionChange}
+          refreshKey={refreshKey}
+          notify={notify}
+          onCreateGirviForClient={(client) => {
+            setEditingRecord(null);
+            setPreselectedClient(client);
+            setActiveSubTab('register');
+            setFormOpen(true);
+          }}
+        />
+      ) : (
       <section className="panel">
         <div className="panel-header">
           <div>
@@ -255,15 +291,25 @@ export default function GirviView({ onConnectionChange, refreshKey, notify }) {
                         {r.packetNo && <span className="girvi-packet-chip">{r.packetNo}</span>}
                       </td>
                       <td className="card-cell-name" data-label="Client">
-                        <div className="girvi-cell-primary">{r.clientName}</div>
-                        <div className="girvi-cell-sub">
-                          {r.mobileNumber ? (
-                            <a className="phone-tap-link" href={`tel:${r.mobileNumber}`}>
-                              {r.mobileNumber}
-                            </a>
-                          ) : (
-                            'No phone'
-                          )}
+                        <div className="girvi-client-cell">
+                          <GirviClientAvatar
+                            clientId={r.clientId}
+                            hasPhoto={Boolean(r.clientHasPhoto)}
+                            name={r.clientName}
+                            size={38}
+                          />
+                          <div>
+                            <div className="girvi-cell-primary">{r.clientName}</div>
+                            <div className="girvi-cell-sub">
+                              {r.mobileNumber ? (
+                                <a className="phone-tap-link" href={`tel:${r.mobileNumber}`}>
+                                  {r.mobileNumber}
+                                </a>
+                              ) : (
+                                'No phone'
+                              )}
+                            </div>
+                          </div>
                         </div>
                       </td>
                       <td data-label="Ornament">
@@ -369,13 +415,16 @@ export default function GirviView({ onConnectionChange, refreshKey, notify }) {
           </p>
         )}
       </section>
+      )}
 
       {formOpen && (
         <GirviFormModal
           record={editingRecord}
+          initialClient={preselectedClient}
           onClose={() => {
             setFormOpen(false);
             setEditingRecord(null);
+            setPreselectedClient(null);
           }}
           onSaved={handleRecordSaved}
           notify={notify}

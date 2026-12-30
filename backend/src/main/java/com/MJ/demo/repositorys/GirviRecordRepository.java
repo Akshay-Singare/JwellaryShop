@@ -16,6 +16,8 @@ public interface GirviRecordRepository extends JpaRepository<GirviRecord, Long> 
 
     List<GirviRecord> findAllByOrderByPledgeDateDescIdDesc();
 
+    List<GirviRecord> findByClientIdIn(List<Long> clientIds);
+
     @Query("""
         SELECT g FROM GirviRecord g
         WHERE (:status IS NULL OR g.status = :status)
